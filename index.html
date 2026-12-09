@@ -3,975 +3,1031 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Crochet Stash & Projects</title>
-  <meta name="theme-color" content="#d97768" />
+  <title>Yarn Tracker</title>
+  <meta name="theme-color" content="#c96459" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #c96459;
       --primary-light: #fbeee9;
       --accent: #5b8266;
       --accent-light: #e8f0eb;
-      --stat-purple: #70587c;
       --bg: #f8f6f2;
       --card-bg: #ffffff;
+      --surface-alt: #f4efe8;
       --text: #2c2724;
       --text-muted: #736b63;
       --border: #eadfce;
       --radius: 16px;
-      --shadow: 0 4px 16px rgba(44, 39, 36, 0.05);
+      --shadow: 0 2px 12px rgba(44, 39, 36, 0.04);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 120px;
+      min-height: 100vh;
     }
-    header {
+
+    /* App Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      display: none;
+      width: 245px;
       background: var(--card-bg);
-      padding: 12px 16px 10px;
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 30;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 20px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .brand-title { font-size: 1.05rem; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .brand-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; cursor: pointer; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .nav-item:hover { background: var(--bg); color: var(--text); }
+    .nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+
+    .glance-box {
+      background: #faf8f5;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .glance-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .glance-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+    .glance-row:last-child { margin-bottom: 0; }
+    .glance-val { font-weight: 700; color: var(--text); }
+
+    /* Main Content Area */
+    .main-wrap {
+      flex: 1;
+      padding: 16px 16px 96px;
+      width: 100%;
+    }
+
+    @media (min-width: 900px) {
+      .sidebar { display: flex; }
+      .mobile-header, .bottom-nav { display: none !important; }
+      .main-wrap {
+        margin-left: 245px;
+        padding: 28px 32px 48px;
+        max-width: 1320px;
+      }
+    }
+
+    /* Mobile Top Header */
+    .mobile-header {
+      background: var(--card-bg);
+      padding: 12px 16px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 25;
       border-bottom: 1px solid var(--border);
-    }
-    .header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
     }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    h1 { font-size: 1.3rem; font-weight: 700; color: var(--primary); letter-spacing: -0.5px; }
-    .header-calc-btn {
-      font-size: 0.78rem;
+    .sync-pill {
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 14px;
-      background: #2c2724;
-      color: #fff;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .sync-status {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 4px 8px;
+      padding: 4px 10px;
       border-radius: 12px;
       background: #eee;
       color: #666;
       cursor: pointer;
     }
-    .sync-status.synced { background: var(--accent-light); color: var(--accent); }
-    .sync-status.syncing { background: #fff3cd; color: #856404; }
-    .search-input {
-      width: 100%;
-      padding: 9px 14px;
+    .sync-pill.synced { background: var(--accent-light); color: var(--accent); }
+    .sync-pill.syncing { background: #fff3cd; color: #856404; }
+
+    /* Top Page Bar */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .page-title { font-size: 1.55rem; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+    .page-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .input-ctrl, .select-ctrl {
+      padding: 9px 13px;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.92rem;
-      background: #faf8f5;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: var(--card-bg);
       color: var(--text);
       outline: none;
     }
-    .search-input:focus { border-color: var(--primary); background: #fff; }
-    .filter-chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 10px 16px;
-      scrollbar-width: none;
-    }
-    .filter-chips::-webkit-scrollbar { display: none; }
-    .chip {
-      padding: 6px 14px;
-      border-radius: 20px;
-      background: #fff;
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    main { padding: 8px 16px; }
-    .card-list { display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 6px;
-    }
-    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
-    .card-subtitle { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
-    
-    .qty-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--primary-light);
-      color: var(--primary);
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-left: 6px;
-    }
-    .qty-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-size: 1rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .qty-btn:active { background: var(--border); }
-
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-    .tag {
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-weight: 600;
-      background: #f0ebe4;
-      color: #63574c;
-    }
-    .tag.scrap { background: #feebe8; color: #b84335; }
-    .tag.project { background: var(--accent-light); color: var(--accent); }
-    .tag.status-complete { background: #d4edda; color: #155724; }
-    .tag.status-ready { background: #cce5ff; color: #004085; }
-    .tag.status-doing { background: #d1ecf1; color: #0c5460; }
-    .card-notes {
-      font-size: 0.85rem;
-      color: var(--text);
-      background: #faf8f5;
-      padding: 8px 10px;
-      border-radius: 8px;
-      margin-top: 6px;
-    }
-
-    .assigned-yarn-container {
-      margin-top: 10px;
-      padding: 9px 12px;
-      background: #faf8f5;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .assigned-yarn-title {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .assigned-yarn-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .assigned-yarn-chip {
-      font-size: 0.78rem;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-weight: 600;
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .row-counter-card {
-      margin-top: 10px;
-      padding: 10px 14px;
-      background: #fdfaf6;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .row-counter-info {
-      display: flex;
-      flex-direction: column;
-    }
-    .row-counter-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .row-counter-num {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--primary);
-      line-height: 1.1;
-    }
-    .row-counter-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .step-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-size: 1.25rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .step-btn.plus {
+    .input-ctrl:focus { border-color: var(--primary); }
+    .btn-primary {
       background: var(--primary);
       color: #fff;
-      border-color: var(--primary);
-    }
-    .step-btn:active { opacity: 0.8; }
-
-    .pdf-attachment-bar {
-      margin-top: 8px;
-      padding: 8px 12px;
-      background: #f4efe8;
+      border: none;
+      padding: 9px 16px;
       border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .pdf-name-text {
+    .btn-secondary {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 9px;
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
-
-    .card-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .btn-action {
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 8px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       text-decoration: none;
     }
-    .btn-assign {
-      flex: 1;
-      background: #faf8f5;
+    .btn-secondary:hover { background: #faf8f5; }
+
+    /* Featured Hero Project Card */
+    .featured-card {
+      background: var(--card-bg);
       border: 1px solid var(--border);
-      color: #2c2724;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 8px 12px;
-      border-radius: 8px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      white-space: nowrap;
-      overflow: hidden;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
     }
-    .btn-assign span { overflow: hidden; text-overflow: ellipsis; }
-    .delete-btn {
-      background: none;
-      border: none;
-      color: #b84335;
-      font-size: 0.8rem;
-      padding: 6px;
-      cursor: pointer;
+    @media (min-width: 820px) {
+      .featured-card {
+        grid-template-columns: 1.35fr 1fr;
+        padding: 24px;
+      }
     }
-    .section-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-muted);
+    .featured-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin: 16px 0 8px;
-    }
-    .archive-toggle-btn {
-      width: 100%;
-      background: #fff;
-      border: 1px dashed var(--border);
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      font-weight: 600;
-      padding: 12px;
-      border-radius: 12px;
-      cursor: pointer;
-      margin: 16px 0 10px;
+      letter-spacing: 0.6px;
+      color: var(--primary);
       display: flex;
-      justify-content: center;
       align-items: center;
       gap: 8px;
+      margin-bottom: 6px;
     }
-    .rough-note-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #fff;
-      padding: 12px 14px;
-      border-radius: 12px;
+    .featured-title { font-size: 1.65rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .featured-meta { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; }
+    .featured-notes-box {
+      background: #faf8f5;
       border: 1px solid var(--border);
-      font-size: 0.9rem;
-      margin-bottom: 8px;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-wrap;
+      margin-bottom: 14px;
     }
-
-    .fab-add {
-      position: fixed;
-      bottom: 76px;
-      right: 18px;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
+    .featured-counter-panel {
+      background: #faf6f0;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .counter-big-num { font-size: 2.7rem; font-weight: 800; color: var(--primary); line-height: 1; }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e9dfd3;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 12px 0 16px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 6px; transition: width 0.2s; }
+    .counter-btn-row { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-bottom: 12px; }
+    .counter-btn-minus {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      height: 48px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .counter-btn-plus {
       background: var(--primary);
       color: #fff;
+      border: none;
+      border-radius: 12px;
+      height: 48px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Status Filter Chips */
+    .chip-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .chip-bar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      padding: 7px 14px;
+      border-radius: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-chip.active { background: #2c2724; color: #fff; border-color: #2c2724; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    /* Status Badge Colors */
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+      display: inline-block;
+    }
+    .st-progress { background: #fbeee9; color: #b84335; }
+    .st-ready { background: #e6f0fa; color: #2b6cb0; }
+    .st-needyarn { background: #fef5e7; color: #b7791f; }
+    .st-notstarted { background: #f0eee9; color: #635b53; }
+    .st-paused { background: #f3e8ff; color: #6b46c1; }
+    .st-complete { background: #e8f5e9; color: #2f855a; }
+
+    /* Projects + Quick Notes Split Grid */
+    .projects-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 1100px) {
+      .projects-layout {
+        grid-template-columns: 1fr 290px;
+      }
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.2s;
+    }
+    .card.used-up {
+      opacity: 0.58;
+      background: #f4f2ee;
+    }
+    .card.used-up .card-title { text-decoration: line-through; color: var(--text-muted); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .card-title { font-size: 1.02rem; font-weight: 700; color: var(--text); }
+    .card-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+
+    .star-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
-      border: none;
-      box-shadow: 0 6px 20px rgba(201, 100, 89, 0.4);
-      cursor: pointer;
-      z-index: 25;
+      flex-shrink: 0;
+    }
+    .star-btn.starred { background: #fef5e7; color: #d69e2e; border-color: #f6e05e; }
+
+    .note-box {
+      background: #faf8f5;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      color: var(--text);
+      margin: 8px 0;
+    }
+    .yarn-chip {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      margin: 2px 4px 2px 0;
+    }
+    .tag-pill {
+      display: inline-block;
+      background: #f0ebe4;
+      color: #63574c;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 7px;
+      margin: 2px 4px 2px 0;
     }
 
-    .tab-bar {
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f2ece3;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-counter { display: flex; align-items: center; gap: 6px; }
+    .mini-step {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-step.plus { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Quick Notes Panel */
+    .notes-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .note-item {
+      background: #faf8f5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Pattern Cover Image */
+    .pattern-cover {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #f4efe8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    /* Grid Follower Canvas Container */
+    .grid-stage {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .grid-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+    }
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 62px;
-      background: #fff;
-      display: flex;
+      height: 64px;
+      background: var(--card-bg);
       border-top: 1px solid var(--border);
-      z-index: 30;
+      display: flex;
+      z-index: 40;
     }
-    .tab-btn {
+    .bottom-nav-btn {
       flex: 1;
+      border: none;
+      background: none;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.7rem;
+      font-weight: 700;
       color: var(--text-muted);
-      border: none;
-      background: none;
+      gap: 3px;
       cursor: pointer;
     }
-    .tab-btn.active { color: var(--primary); }
+    .bottom-nav-btn.active { color: var(--primary); }
 
+    /* Modals */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.5);
+      background: rgba(44, 39, 36, 0.5);
       z-index: 100;
-      align-items: flex-end;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
     .modal.active { display: flex; }
-    .modal-content {
+    .modal-box {
       background: #fff;
       width: 100%;
-      max-height: 88vh;
-      border-radius: 24px 24px 0 0;
-      padding: 20px;
+      max-width: 480px;
+      max-height: 90vh;
+      border-radius: 20px;
+      padding: 22px;
       overflow-y: auto;
     }
     .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--text-muted); }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
     .form-group input, .form-group select, .form-group textarea {
       width: 100%;
-      padding: 10px;
+      padding: 9px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-family: inherit;
-      color: var(--text);
-      background: #fff;
     }
-    .checkbox-row { display: flex; gap: 16px; margin: 12px 0; }
-    .checkbox-item { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
-    .submit-btn {
-      width: 100%;
-      padding: 14px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-    .cancel-btn {
-      width: 100%;
-      padding: 10px;
-      background: none;
-      color: var(--text-muted);
-      border: none;
+    .picker-row {
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
       font-size: 0.9rem;
       cursor: pointer;
-      margin-top: 6px;
     }
-    .picker-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      margin-bottom: 8px;
-      background: #faf8f5;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #2c2724 !important;
-      cursor: pointer;
-    }
-    .picker-item:active { background: var(--primary-light); border-color: var(--primary); }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-    .stat-metric-card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      padding: 12px 8px;
-      text-align: center;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-    .stat-val { font-size: 1.3rem; font-weight: 700; color: var(--stat-purple); margin-bottom: 2px; }
-    .stat-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; line-height: 1.1; }
-    .chart-box {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      padding: 16px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-    .chart-box h3 { font-size: 0.95rem; color: var(--text); margin-bottom: 12px; }
-    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 0.82rem; }
-    .bar-label { width: 90px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 500; }
-    .bar-track { flex: 1; height: 14px; background: #f1ecf5; border-radius: 7px; overflow: hidden; }
-    .bar-fill { height: 100%; background: #c3b4db; border-radius: 7px; }
-    .bar-count { width: 26px; text-align: right; font-weight: 700; color: var(--text-muted); }
+    .picker-row:hover { background: var(--primary-light); }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="header-row">
-      <h1 id="view-title">Yarn Stash</h1>
-      <div class="header-actions">
-        <button class="header-calc-btn" onclick="openModal('calc-modal')">🧶 Calc</button>
-        <span id="sync-indicator" class="sync-status" onclick="fetchFromSheet()">🔄 Syncing...</span>
-      </div>
+  <!-- Mobile Header -->
+  <div class="mobile-header">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:1.2rem;">🧶</span>
+      <span style="font-weight:800; font-size:1.05rem;">Yarn Tracker</span>
     </div>
-    <input type="text" id="search-bar" class="search-input" placeholder="Search..." />
-  </header>
-
-  <div class="filter-chips" id="filter-container">
-    <button class="chip active" onclick="setFilter('all')">All</button>
-    <button class="chip" onclick="setFilter('unassigned')">Available</button>
-    <button class="chip" onclick="setFilter('in-project')">In Project</button>
-    <button class="chip" onclick="setFilter('scrap')">Scraps</button>
-    <button class="chip" onclick="setFilter('DK')">DK</button>
-    <button class="chip" onclick="setFilter('Chunky')">Chunky</button>
+    <span id="mobile-sync" class="sync-pill" onclick="fetchFromSheet()">🔄 Syncing...</span>
   </div>
 
-  <main>
-    <div id="yarn-list" class="card-list"></div>
-
-    <div id="projects-view" style="display:none;">
-      <div class="section-title">✨ Active Projects</div>
-      <div id="planner-list" class="card-list"></div>
-
-      <div class="section-title">💡 Other Ideas & Wishlist</div>
-      <div id="ideas-list" class="card-list"></div>
-
-      <button class="archive-toggle-btn" id="archive-toggle-btn" onclick="toggleCompletedArchive()">
-        📦 Show Completed Projects
-      </button>
-      <div id="completed-list" class="card-list" style="display:none;"></div>
-
-      <div class="section-title">📝 Quick Notes</div>
-      <div id="notes-list"></div>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <input type="text" id="quick-note-input" class="search-input" placeholder="Add rough idea or reminder..." />
-        <button class="chip active" onclick="saveQuickNote()">Add</button>
-      </div>
-    </div>
-
-    <div id="stats-view" style="display:none;">
-      <div class="stats-grid">
-        <div class="stat-metric-card">
-          <div class="stat-val" id="metric-proj">0%</div>
-          <div class="stat-label">% with projects</div>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-icon">🧶</div>
+          <div>
+            <div class="brand-title">Yarn Tracker</div>
+            <div class="brand-sub" id="desktop-sync" onclick="fetchFromSheet()">Syncing sheet...</div>
+          </div>
         </div>
-        <div class="stat-metric-card">
-          <div class="stat-val" id="metric-new">0%</div>
-          <div class="stat-label">% new</div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-tab="projects" onclick="switchTab('projects')">📋 Projects</button>
+          <button class="nav-item" data-tab="stash" onclick="switchTab('stash')">🧶 Yarn stash</button>
+          <button class="nav-item" data-tab="patterns" onclick="switchTab('patterns')">🖼️ Patterns</button>
+          <button class="nav-item" data-tab="grid" onclick="switchTab('grid')">⊞ Grid follower</button>
+          <button class="nav-item" data-tab="calculators" onclick="switchTab('calculators')">🧮 Calculators</button>
+        </nav>
+      </div>
+
+      <div class="glance-box">
+        <div class="glance-title">Stash at a Glance</div>
+        <div class="glance-row"><span>Skeins in stock</span><span class="glance-val" id="gl-stock">0</span></div>
+        <div class="glance-row"><span>Assigned to projects</span><span class="glance-val" id="gl-assigned">0</span></div>
+        <div class="glance-row"><span>Used up</span><span class="glance-val" id="gl-used">0</span></div>
+        <div class="glance-row"><span>Active projects</span><span class="glance-val" id="gl-active">0</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-wrap">
+
+      <!-- 1. PROJECTS VIEW (Default Startup Tab) -->
+      <section id="view-projects">
+        <div class="page-header">
+          <h1 class="page-title">Projects</h1>
+          <div class="page-controls">
+            <input type="text" id="proj-search" class="input-ctrl" placeholder="Search projects..." oninput="render()" />
+            <select id="proj-sort" class="select-ctrl" onchange="render()">
+              <option value="status">Sort: By status</option>
+              <option value="alpha">Sort: A – Z</option>
+            </select>
+            <button class="btn-primary" onclick="openProjectModal()">+ New project</button>
+          </div>
         </div>
-        <div class="stat-metric-card">
-          <div class="stat-val" id="metric-scrap">0%</div>
-          <div class="stat-label">% scrap</div>
+
+        <!-- Featured Project Hero -->
+        <div id="featured-project-container"></div>
+
+        <!-- Status Filter Chips -->
+        <div class="chip-bar" id="proj-status-chips"></div>
+
+        <!-- Split Grid: Project Cards + Quick Notes -->
+        <div class="projects-layout">
+          <div class="cards-grid" id="projects-grid"></div>
+
+          <div class="notes-panel">
+            <div style="font-weight:800; font-size:0.95rem; margin-bottom:2px;">Quick notes & ideas</div>
+            <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px;">Rough ideas, reminders & wishlist</div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="quick-note-input" class="input-ctrl" style="flex:1;" placeholder="Rough idea or reminder..." />
+              <button class="btn-primary" style="background:#2c2724; padding:9px 13px;" onclick="saveQuickNote()">Add</button>
+            </div>
+            <div id="notes-list"></div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="chart-box">
-        <h3>Count of Weight</h3>
-        <div id="weight-bars"></div>
-      </div>
+      <!-- 2. YARN STASH VIEW -->
+      <section id="view-stash" style="display:none;">
+        <div class="page-header">
+          <h1 class="page-title">Yarn stash</h1>
+          <div class="page-controls">
+            <input type="text" id="yarn-search" class="input-ctrl" placeholder="Search brand, colour, notes..." oninput="render()" />
+            <button class="btn-primary" onclick="openYarnModal()">+ Add yarn</button>
+          </div>
+        </div>
 
-      <div class="chart-box">
-        <h3>Count of Colour</h3>
-        <div id="colour-bars"></div>
-      </div>
-    </div>
-  </main>
+        <div class="chip-bar" id="yarn-filter-chips">
+          <button class="filter-chip active" onclick="setYarnFilter('all', this)">In stock</button>
+          <button class="filter-chip" onclick="setYarnFilter('available', this)">Unassigned</button>
+          <button class="filter-chip" onclick="setYarnFilter('assigned', this)">Assigned</button>
+          <button class="filter-chip" onclick="setYarnFilter('scrap', this)">Scraps</button>
+          <button class="filter-chip" onclick="setYarnFilter('used', this)">Used up (Archive)</button>
+          <button class="filter-chip" onclick="setYarnFilter('DK', this)">DK</button>
+          <button class="filter-chip" onclick="setYarnFilter('Chunky', this)">Chunky</button>
+        </div>
 
-  <!-- Floating Add Button -->
-  <button class="fab-add" id="main-fab" onclick="handleFabClick()">+</button>
+        <div class="cards-grid" id="yarn-grid"></div>
+      </section>
 
-  <!-- Bottom Navigation -->
-  <nav class="tab-bar">
-    <button class="tab-btn active" id="tab-yarn" onclick="switchTab('yarn')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
-      Stash
-    </button>
-    <button class="tab-btn" id="tab-projects" onclick="switchTab('projects')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-      Projects & Ideas
-    </button>
-    <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
-      Stats
-    </button>
+      <!-- 3. PATTERNS VIEW -->
+      <section id="view-patterns" style="display:none;">
+        <div class="page-header">
+          <h1 class="page-title">Patterns</h1>
+          <div class="page-controls">
+            <input type="text" id="pat-search" class="input-ctrl" placeholder="Search patterns..." oninput="render()" />
+            <button class="btn-primary" onclick="openPatternModal()">+ Add pattern</button>
+          </div>
+        </div>
+
+        <div class="chip-bar" id="pat-filter-chips">
+          <button class="filter-chip active" onclick="setPatternFilter('all', this)">All</button>
+          <button class="filter-chip" onclick="setPatternFilter('Purchased', this)">Purchased</button>
+          <button class="filter-chip" onclick="setPatternFilter('Wanted', this)">Wanted</button>
+          <button class="filter-chip" onclick="setPatternFilter('Crochet', this)">Crochet</button>
+          <button class="filter-chip" onclick="setPatternFilter('Tunisian', this)">Tunisian</button>
+          <button class="filter-chip" onclick="setPatternFilter('Knit', this)">Knit</button>
+        </div>
+
+        <div class="cards-grid" id="patterns-grid"></div>
+      </section>
+
+      <!-- 4. GRID DESIGN FOLLOWER VIEW -->
+      <section id="view-grid" style="display:none;">
+        <div class="page-header">
+          <h1 class="page-title">Grid design follower</h1>
+          <div class="page-controls">
+            <label class="btn-primary" style="cursor:pointer;">
+              📤 Upload grid image
+              <input type="file" accept="image/*" style="display:none;" onchange="handleGridUpload(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:12px; align-items:end;">
+            <div class="form-group" style="margin:0;">
+              <label>Total Rows</label>
+              <input type="number" id="grid-rows" value="20" min="1" onchange="saveGridSettings()" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Total Columns (Stitches)</label>
+              <input type="number" id="grid-cols" value="20" min="1" onchange="saveGridSettings()" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Direction</label>
+              <select id="grid-dir" onchange="saveGridSettings()">
+                <option value="bottom-up">Bottom to Top (Row 1 at bottom)</option>
+                <option value="top-down">Top to Bottom (Row 1 at top)</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="step-btn" style="width:44px; height:42px; border:1px solid var(--border); border-radius:10px; background:#fff; font-weight:800; cursor:pointer;" onclick="stepGridRow(-1)">–</button>
+              <div style="flex:1; text-align:center; font-weight:800; font-size:1.1rem; color:var(--primary);" id="grid-row-label">Row 1</div>
+              <button class="step-btn" style="width:44px; height:42px; border:none; border-radius:10px; background:var(--primary); color:#fff; font-weight:800; cursor:pointer;" onclick="stepGridRow(1)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="grid-canvas-area" style="text-align:center;">
+          <div class="card" style="padding:40px 20px; color:var(--text-muted);">
+            Upload a tapestry chart, pixel grid, or colourwork image above to track your active row.
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CALCULATORS VIEW (Scrap Length + Gauge) -->
+      <section id="view-calculators" style="display:none;">
+        <div class="page-header">
+          <h1 class="page-title">Calculators</h1>
+        </div>
+
+        <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));">
+          <!-- Scrap Yardage Estimator -->
+          <div class="card">
+            <div>
+              <h2 style="font-size:1.1rem; margin-bottom:4px;">🧶 Scrap Yarn Length Estimator</h2>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Weigh leftover yarn on kitchen scales (calibrated for Nm 2.4 acrylic).</p>
+              <div style="display:flex; gap:10px;">
+                <div class="form-group" style="flex:1;">
+                  <label>Weight</label>
+                  <select id="calc-weight" onchange="calcScrapLength()">
+                    <option value="fine">Fine / 4-ply</option>
+                    <option value="dk" selected>DK</option>
+                    <option value="aran">Aran</option>
+                    <option value="chunky">Chunky</option>
+                    <option value="super-chunky">Super Chunky</option>
+                  </select>
+                </div>
+                <div class="form-group" style="flex:1;">
+                  <label>Fiber</label>
+                  <select id="calc-fiber" onchange="calcScrapLength()">
+                    <option value="acrylic" selected>Acrylic (Nm 2.4)</option>
+                    <option value="wool">Wool / Blend</option>
+                    <option value="cotton">Cotton</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Scale Weight (grams)</label>
+                <input type="number" id="calc-grams" placeholder="e.g. 45" oninput="calcScrapLength()" />
+              </div>
+            </div>
+            <div style="background:#faf8f5; border-radius:12px; padding:14px; text-align:center; margin-top:8px;">
+              <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Estimated Length</div>
+              <div style="font-size:1.5rem; font-weight:800; color:var(--primary); margin-top:4px;">
+                <span id="res-meters">0</span>m <span style="font-size:0.9rem; color:var(--text-muted);">/ <span id="res-yards">0</span> yds</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gauge & Stitch Calculator -->
+          <div class="card">
+            <div>
+              <h2 style="font-size:1.1rem; margin-bottom:4px;">📏 Gauge & Stitch Calculator</h2>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Convert target cm measurements into starting chains/stitches & rows.</p>
+              <div style="display:flex; gap:10px;">
+                <div class="form-group" style="flex:1;">
+                  <label>Yarn Weight Preset</label>
+                  <select id="gauge-preset" onchange="applyGaugePreset()">
+                    <option value="fine">Fine (28 sts / 10cm)</option>
+                    <option value="dk" selected>DK (22 sts / 10cm)</option>
+                    <option value="aran">Aran (18 sts / 10cm)</option>
+                    <option value="chunky">Chunky (14 sts / 10cm)</option>
+                    <option value="super-chunky">Super Chunky (10 sts / 10cm)</option>
+                  </select>
+                </div>
+                <div class="form-group" style="flex:1;">
+                  <label>Target Width (cm)</label>
+                  <input type="number" id="gauge-cm" value="50" oninput="calcGauge()" />
+                </div>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <div class="form-group" style="flex:1;">
+                  <label>Stitches per 10cm</label>
+                  <input type="number" id="gauge-sts-10" value="22" oninput="calcGauge()" />
+                </div>
+                <div class="form-group" style="flex:1;">
+                  <label>Rows per 10cm</label>
+                  <input type="number" id="gauge-rows-10" value="28" oninput="calcGauge()" />
+                </div>
+              </div>
+            </div>
+            <div style="background:#faf8f5; border-radius:12px; padding:14px; text-align:center; margin-top:8px;">
+              <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Starting Count Needed</div>
+              <div style="font-size:1.5rem; font-weight:800; color:var(--accent); margin-top:4px;">
+                <span id="res-sts">110</span> sts <span style="font-size:0.9rem; color:var(--text-muted);">• <span id="res-rows">140</span> rows</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="bottom-nav-btn active" data-tab="projects" onclick="switchTab('projects')">📋<span>Projects</span></button>
+    <button class="bottom-nav-btn" data-tab="stash" onclick="switchTab('stash')">🧶<span>Stash</span></button>
+    <button class="bottom-nav-btn" data-tab="patterns" onclick="switchTab('patterns')">🖼️<span>Patterns</span></button>
+    <button class="bottom-nav-btn" data-tab="grid" onclick="switchTab('grid')">⊞<span>Grid</span></button>
+    <button class="bottom-nav-btn" data-tab="calculators" onclick="switchTab('calculators')">🧮<span>Calc</span></button>
   </nav>
 
-  <!-- Scrap Yarn Calculator Modal -->
-  <div class="modal" id="calc-modal">
-    <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <h2 style="font-size: 1.25rem;">🧶 Scrap Yarn Calculator</h2>
-        <button onclick="closeModal('calc-modal')" style="background:none; border:none; font-size:1.2rem; cursor:pointer;">✕</button>
-      </div>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px;">
-        Weigh your scrap ball on kitchen scales to estimate remaining length:
-      </p>
-
+  <!-- Project Add/Edit Modal -->
+  <div class="modal" id="project-modal">
+    <div class="modal-box">
+      <h2 style="font-size:1.2rem; margin-bottom:14px;" id="proj-modal-title">Edit Project</h2>
+      <input type="hidden" id="pm-row" />
+      <div class="form-group"><label>Project Name</label><input type="text" id="pm-name" /></div>
       <div style="display:flex; gap:10px;">
         <div class="form-group" style="flex:1;">
-          <label>Yarn Weight</label>
-          <select id="calc-weight" onchange="updateFiberCalculation()">
-            <option value="fine">Fine / 4-ply</option>
-            <option value="dk" selected>DK</option>
-            <option value="aran">Aran / Worsted</option>
-            <option value="chunky">Chunky</option>
-            <option value="super-chunky">Super Chunky</option>
+          <label>Status</label>
+          <select id="pm-status">
+            <option value="In progress">In progress</option>
+            <option value="Ready to go">Ready to go</option>
+            <option value="Need yarn">Need yarn</option>
+            <option value="Not started">Not started</option>
+            <option value="Paused">Paused</option>
+            <option value="Complete">Complete</option>
           </select>
         </div>
-        <div class="form-group" style="flex:1;">
-          <label>Fiber Material</label>
-          <select id="calc-fiber" onchange="updateFiberCalculation()">
-            <option value="acrylic" selected>Acrylic (Nm 2.4)</option>
-            <option value="wool">Wool / Blend</option>
-            <option value="cotton">Cotton (Dense)</option>
-          </select>
-        </div>
+        <div class="form-group" style="flex:1;"><label>Hook Size</label><input type="text" id="pm-hook" placeholder="e.g. 5mm" /></div>
       </div>
-
-      <div style="font-size:0.75rem; color:var(--text-muted); margin-top:-6px; margin-bottom:12px; font-weight:600;">
-        Est. yield: <span id="calc-rate-display" style="color:var(--primary); font-weight:700;">240m</span> per 100g
+      <div style="display:flex; gap:10px;">
+        <div class="form-group" style="flex:1;"><label>Pattern Link / Source</label><input type="text" id="pm-pattern" placeholder="e.g. Etsy PDF or https://..." /></div>
+        <div class="form-group" style="flex:1;"><label>Total Rows Goal (Optional)</label><input type="number" id="pm-total-rows" placeholder="e.g. 60" /></div>
       </div>
-
-      <div class="form-group">
-        <label>Scale Weight of Scrap Ball (Grams)</label>
-        <input type="number" id="calc-grams" placeholder="e.g. 45" oninput="updateFiberCalculation()" />
-      </div>
-
-      <div style="background:#faf8f5; border:1px solid var(--border); border-radius:12px; padding:14px; margin:14px 0; text-align:center;">
-        <div style="font-size:0.75rem; text-transform:uppercase; color:var(--text-muted); font-weight:700; letter-spacing:0.5px;">Estimated Remaining</div>
-        <div style="display:flex; justify-content:center; gap:20px; margin-top:8px;">
-          <div>
-            <span id="result-meters" style="font-size:1.6rem; font-weight:800; color:var(--primary);">0</span>
-            <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">metres</span>
-          </div>
-          <div>
-            <span id="result-yards" style="font-size:1.6rem; font-weight:800; color:var(--accent);">0</span>
-            <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">yards</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Pattern Needed (Optional Metres)</label>
-        <input type="number" id="calc-needed" placeholder="e.g. 100" oninput="updateFiberCalculation()" />
-      </div>
-      <div id="calc-verdict" style="font-size:0.85rem; font-weight:700; text-align:center; min-height:20px;"></div>
-
-      <button class="cancel-btn" style="margin-top:14px;" onclick="closeModal('calc-modal')">Close</button>
+      <div class="form-group"><label>Yarn Spec</label><input type="text" id="pm-yarn" placeholder="e.g. Hayfield Bonus DK" /></div>
+      <div class="form-group"><label>Notes</label><textarea id="pm-notes" rows="4"></textarea></div>
+      <button class="btn-primary" style="width:100%; padding:12px;" onclick="saveProjectModal()">Save Project</button>
+      <button id="pm-delete-btn" onclick="deleteProjectModal()" style="width:100%; background:none; border:none; color:#b84335; font-weight:700; margin-top:10px; cursor:pointer;">Delete Project</button>
+      <button onclick="closeModal('project-modal')" style="width:100%; background:none; border:none; color:var(--text-muted); margin-top:8px; cursor:pointer;">Cancel</button>
     </div>
   </div>
 
-  <!-- Project Assignment Custom Bottom Sheet -->
-  <div class="modal" id="assign-picker-modal">
-    <div class="modal-content">
-      <h2 style="font-size: 1.2rem; margin-bottom: 4px;">Assign to Project</h2>
-      <p id="assign-picker-subtitle" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">Select project:</p>
-      
-      <div id="picker-items-container" style="max-height: 50vh; overflow-y: auto; margin-bottom: 10px;"></div>
-      
-      <button class="btn-action" style="width:100%; justify-content:center; padding:12px; margin-bottom:8px;" onclick="createNewProjectFromPicker()">+ Create New Project...</button>
-      <button class="delete-btn" style="width:100%; text-align:center; padding:10px;" onclick="unassignCurrentSkein()">Remove from Project (Unassign)</button>
-      <button class="cancel-btn" onclick="closeModal('assign-picker-modal')">Close</button>
-    </div>
-  </div>
-
-  <!-- Add Yarn Modal -->
-  <div class="modal" id="add-yarn-modal">
-    <div class="modal-content">
-      <h2 style="font-size: 1.2rem; margin-bottom: 14px;">Add New Yarn</h2>
-      <div class="form-group">
-        <label>Brand / Name</label>
-        <input type="text" id="new-name" placeholder="e.g. Hayfield Spirit" required />
-      </div>
+  <!-- Yarn Add/Edit Modal -->
+  <div class="modal" id="yarn-modal">
+    <div class="modal-box">
+      <h2 style="font-size:1.2rem; margin-bottom:14px;" id="yarn-modal-title">Add Yarn</h2>
+      <input type="hidden" id="ym-row" />
+      <div class="form-group"><label>Brand / Name</label><input type="text" id="ym-name" placeholder="e.g. Stylecraft Special DK" /></div>
       <div style="display:flex; gap:10px;">
         <div class="form-group" style="flex:1;">
           <label>Weight</label>
-          <select id="new-weight">
+          <select id="ym-weight">
             <option value="DK">DK</option>
             <option value="Aran">Aran</option>
             <option value="Chunky">Chunky</option>
             <option value="Super Chunky">Super Chunky</option>
             <option value="Fine">Fine</option>
-            <option value="Macrame">Macrame</option>
-            <option value="Cord">Cord</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:1;"><label>Hook (mm)</label><input type="text" id="ym-hook" placeholder="4" /></div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <div class="form-group" style="flex:1;"><label>Colour</label><input type="text" id="ym-colour" placeholder="Sage" /></div>
+        <div class="form-group" style="flex:1;"><label>Shade</label><input type="text" id="ym-shade" placeholder="1725" /></div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea id="ym-notes" rows="2" placeholder="e.g. Super soft, bought 2 balls from Hobbycraft"></textarea></div>
+      <div style="display:flex; gap:16px; margin:10px 0; font-size:0.85rem;">
+        <label><input type="checkbox" id="ym-scrap" /> Scrap</label>
+        <label><input type="checkbox" id="ym-tag" checked /> Tag Intact</label>
+        <label><input type="checkbox" id="ym-used" /> Marked as Used Up</label>
+      </div>
+      <button class="btn-primary" style="width:100%; padding:12px;" onclick="saveYarnModal()">Save Yarn</button>
+      <button onclick="closeModal('yarn-modal')" style="width:100%; background:none; border:none; color:var(--text-muted); margin-top:8px; cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Pattern Add Modal -->
+  <div class="modal" id="pattern-modal">
+    <div class="modal-box">
+      <h2 style="font-size:1.2rem; margin-bottom:14px;">Add Pattern</h2>
+      <div class="form-group"><label>Pattern Title</label><input type="text" id="pat-name" placeholder="e.g. Daisy Granny Tote" /></div>
+      <div style="display:flex; gap:10px;">
+        <div class="form-group" style="flex:1;">
+          <label>Status</label>
+          <select id="pat-status">
+            <option value="Purchased">Purchased</option>
+            <option value="Wanted">Wanted</option>
           </select>
         </div>
         <div class="form-group" style="flex:1;">
-          <label>Hook Size</label>
-          <input type="text" id="new-hook" placeholder="e.g. 4" />
+          <label>Craft Type</label>
+          <select id="pat-craft">
+            <option value="Crochet">Crochet</option>
+            <option value="Tunisian">Tunisian</option>
+            <option value="Knit">Knit</option>
+          </select>
         </div>
       </div>
       <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;">
-          <label>Ball Weight (Grams)</label>
-          <input type="number" id="new-grams" placeholder="e.g. 100" />
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Length (Meters)</label>
-          <input type="number" id="new-meters" placeholder="e.g. 240" />
-        </div>
+        <div class="form-group" style="flex:1;"><label>Yarn Needed</label><input type="text" id="pat-yarn" placeholder="e.g. DK Cotton" /></div>
+        <div class="form-group" style="flex:1;"><label>Amount Needed</label><input type="text" id="pat-amount" placeholder="e.g. 300g / 650m" /></div>
       </div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;">
-          <label>Colour</label>
-          <input type="text" id="new-colour" placeholder="e.g. Blue" />
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Shade</label>
-          <input type="text" id="new-shade" placeholder="e.g. 402" />
-        </div>
-      </div>
-      <div class="checkbox-row">
-        <label class="checkbox-item"><input type="checkbox" id="new-is-scrap" /> Scrap</label>
-        <label class="checkbox-item"><input type="checkbox" id="new-has-tag" checked /> Tag Intact</label>
-      </div>
+      <div class="form-group"><label>Link (Optional)</label><input type="url" id="pat-link" placeholder="https://..." /></div>
       <div class="form-group">
-        <label>Assign to Project (Optional)</label>
-        <input type="text" id="new-project" placeholder="e.g. Hexagon Cardigan" />
+        <label>Cover Photo (Optional)</label>
+        <input type="file" id="pat-image" accept="image/*" />
       </div>
-      <button class="submit-btn" onclick="saveNewYarn()">Save to Stash</button>
-      <button class="cancel-btn" onclick="closeModal('add-yarn-modal')">Cancel</button>
+      <button class="btn-primary" style="width:100%; padding:12px;" onclick="savePatternModal()">Save Pattern</button>
+      <button onclick="closeModal('pattern-modal')" style="width:100%; background:none; border:none; color:var(--text-muted); margin-top:8px; cursor:pointer;">Cancel</button>
     </div>
   </div>
 
-  <!-- Add Idea Modal -->
-  <div class="modal" id="add-idea-modal">
-    <div class="modal-content">
-      <h2 style="font-size: 1.2rem; margin-bottom: 14px;">Add Project / Idea</h2>
-      <div class="form-group">
-        <label>Project / Pattern Name</label>
-        <input type="text" id="idea-name" placeholder="e.g. Granny Square Cardigan" required />
-      </div>
-      <div class="form-group">
-        <label>Pattern Link (URL)</label>
-        <input type="url" id="idea-link" placeholder="e.g. https://ravelry.com/..." />
-      </div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;">
-          <label>Where</label>
-          <input type="text" id="idea-where" placeholder="Etsy, TikTok, Ravelry" />
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Paid (£)</label>
-          <input type="number" id="idea-paid" placeholder="0" />
-        </div>
-      </div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;">
-          <label>Yarn Needed</label>
-          <input type="text" id="idea-yarn" placeholder="DK Cotton & Mohair" />
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Hook</label>
-          <input type="text" id="idea-hook" placeholder="5" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Status / Progress</label>
-        <input type="text" id="idea-doing" list="status-options" placeholder="e.g. Not started, Yes, In progress" />
-      </div>
-      <div class="form-group">
-        <label>Notes / Thoughts</label>
-        <textarea id="idea-notes" rows="2" placeholder="e.g. Need to buy yarn, looks tricky"></textarea>
-      </div>
-      <button class="submit-btn" onclick="saveNewIdea()">Save Idea</button>
-      <button class="cancel-btn" onclick="closeModal('add-idea-modal')">Cancel</button>
+  <!-- Assign Project Picker -->
+  <div class="modal" id="assign-modal">
+    <div class="modal-box">
+      <h2 style="font-size:1.15rem; margin-bottom:12px;">Assign Yarn to Project</h2>
+      <div id="assign-list"></div>
+      <button onclick="assignSkeinTo('')" style="width:100%; background:none; border:none; color:#b84335; font-weight:700; margin-top:10px; cursor:pointer;">Unassign</button>
+      <button onclick="closeModal('assign-modal')" style="width:100%; background:none; border:none; color:var(--text-muted); margin-top:8px; cursor:pointer;">Cancel</button>
     </div>
   </div>
-
-  <!-- Edit Planner Modal -->
-  <div class="modal" id="edit-planner-modal">
-    <div class="modal-content">
-      <h2 style="font-size: 1.2rem; margin-bottom: 14px;">Edit Project</h2>
-      <input type="hidden" id="edit-p-row" />
-      <div class="form-group">
-        <label>Project Name</label>
-        <input type="text" id="edit-p-name" required />
-      </div>
-      <div class="form-group">
-        <label>Pattern Link / Source URL</label>
-        <input type="text" id="edit-p-pattern" placeholder="e.g. https://ravelry.com/... or Bought" />
-      </div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;">
-          <label>Status / Progress</label>
-          <input type="text" id="edit-p-status" list="status-options" placeholder="e.g. Ready to go, In progress, Complete" />
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Hook</label>
-          <input type="text" id="edit-p-hook" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Yarn Pattern Spec</label>
-        <input type="text" id="edit-p-yarn" />
-      </div>
-      <div class="form-group">
-        <label>Notes</label>
-        <textarea id="edit-p-notes" rows="2"></textarea>
-      </div>
-      <button class="submit-btn" onclick="saveEditedPlanner()">Update Project</button>
-      <button class="delete-btn" style="width:100%; text-align:center; margin-top:8px;" onclick="deletePlannerItem()">Delete this Project</button>
-      <button class="cancel-btn" onclick="closeModal('edit-planner-modal')">Cancel</button>
-    </div>
-  </div>
-
-  <!-- Edit Idea Modal -->
-  <div class="modal" id="edit-idea-modal">
-    <div class="modal-content">
-      <h2 style="font-size: 1.2rem; margin-bottom: 14px;">Edit Idea / Wishlist</h2>
-      <input type="hidden" id="edit-i-row" />
-      <div class="form-group">
-        <label>Project / Pattern Name</label>
-        <input type="text" id="edit-i-name" required />
-      </div>
-      <div class="form-group">
-        <label>Pattern Link (URL)</label>
-        <input type="url" id="edit-i-link" placeholder="https://..." />
-      </div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;">
-          <label>Where</label>
-          <input type="text" id="edit-i-where" />
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Paid (£)</label>
-          <input type="number" id="edit-i-paid" />
-        </div>
-      </div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;">
-          <label>Yarn Needed</label>
-          <input type="text" id="edit-i-yarn" />
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label>Hook</label>
-          <input type="text" id="edit-i-hook" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Status / Progress</label>
-        <input type="text" id="edit-i-doing" list="status-options" placeholder="e.g. Not started, Yes, Complete" />
-      </div>
-      <div class="form-group">
-        <label>Notes</label>
-        <textarea id="edit-i-notes" rows="2"></textarea>
-      </div>
-      <button class="submit-btn" onclick="saveEditedIdea()">Update Idea</button>
-      <button class="delete-btn" style="width:100%; text-align:center; margin-top:8px;" onclick="deleteIdeaItem()">Delete this Idea</button>
-      <button class="cancel-btn" onclick="closeModal('edit-idea-modal')">Cancel</button>
-    </div>
-  </div>
-
-  <datalist id="status-options">
-    <option value="Ready to go"></option>
-    <option value="In progress"></option>
-    <option value="Not started"></option>
-    <option value="Need fabric"></option>
-    <option value="Need yarn"></option>
-    <option value="Complete"></option>
-  </datalist>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyL4si7OB71uYZJnrrtJb79gaitfdGcpkRwtM_T8S_kAhZBHFf3mhpLnMg4KB7b2oqZyw/exec";
 
-    const KNOWN_PROJECTS = [
-      "Bedside hanger", "Floral fillet tapestry", "Shorts", "Bunny", "Granny sweater", 
-      "Scarf", "Granny square T-shirt", "Mesh shirt", "Frog", "Wings", "Fern wreath", 
-      "Mesh bolero", "Millipede", "Lauri headscarf", "Collosseum top", "Hexagon Cardigan", 
-      "Teardrops Clothes Basket", "Leaf Bandana", "Butterfly Cardigan", "White and Blue Scarf", 
-      "Bifurca Pullover", "Crochet Cable Cardi", "Willow Sweater", "Tattoo Banner", 
-      "Bedside Holder", "Off the Shoulder Top", "Butterfly Tapestry"
-    ];
-
+    // App State
     let stash = JSON.parse(localStorage.getItem('stash_data')) || [];
     let planner = JSON.parse(localStorage.getItem('planner_data')) || [];
-    let ideas = JSON.parse(localStorage.getItem('ideas_data')) || [];
     let roughNotes = JSON.parse(localStorage.getItem('notes_data')) || [];
-    let projectRowCounters = JSON.parse(localStorage.getItem('row_counters_data')) || {};
-    let projectPdfsMeta = JSON.parse(localStorage.getItem('project_pdfs_meta')) || {};
+    let patterns = JSON.parse(localStorage.getItem('patterns_data')) || [];
+    let rowCounters = JSON.parse(localStorage.getItem('row_counters_data')) || {};
+    let rowGoals = JSON.parse(localStorage.getItem('row_goals_data')) || {};
+    let featuredProjectName = localStorage.getItem('featured_project') || "";
+    let pdfMeta = JSON.parse(localStorage.getItem('project_pdfs_meta')) || {};
+    let gridState = JSON.parse(localStorage.getItem('grid_follower_state')) || { rows: 20, cols: 20, currentRow: 1, dir: 'bottom-up', hasImg: false };
 
-    let activeTab = 'yarn';
-    let currentFilter = 'all';
-    let skeinBeingAssigned = null;
-    let showCompletedArchive = false;
+    let activeTab = 'projects';
+    let projStatusFilter = 'active';
+    let yarnFilter = 'all';
+    let patFilter = 'all';
+    let assigningRowIndex = null;
 
-    // --- IndexedDB for Reliable Persistent PDF Storage ---
+    // --- IndexedDB for PDFs, Pattern Covers & Grid Images ---
     function openDb() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open("CrochetPatternFilesDB", 1);
-        req.onupgradeneeded = (e) => {
-          e.target.result.createObjectStore("pdf_store");
-        };
+        const req = indexedDB.open("YarnTrackerMediaDB", 1);
+        req.onupgradeneeded = e => e.target.result.createObjectStore("files");
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
     }
-
-    async function savePdfBlobToDb(projectName, blob) {
+    async function dbPut(key, blob) {
       const db = await openDb();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("pdf_store", "readwrite");
-        tx.objectStore("pdf_store").put(blob, projectName);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
+      return new Promise((res, rej) => {
+        const tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").put(blob, key);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function dbGet(key) {
+      const db = await openDb();
+      return new Promise((res, rej) => {
+        const tx = db.transaction("files", "readonly");
+        const req = tx.objectStore("files").get(key);
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
       });
     }
 
-    async function getPdfBlobFromDb(projectName) {
-      const db = await openDb();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("pdf_store", "readonly");
-        const req = tx.objectStore("pdf_store").get(projectName);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function removePdfBlobFromDb(projectName) {
-      const db = await openDb();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("pdf_store", "readwrite");
-        tx.objectStore("pdf_store").delete(projectName);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    function setSyncStatus(state, text) {
-      const el = document.getElementById('sync-indicator');
-      if (el) {
-        el.className = 'sync-status ' + state;
-        el.innerText = text;
-      }
+    function setSyncText(state, txt) {
+      const m = document.getElementById('mobile-sync');
+      const d = document.getElementById('desktop-sync');
+      if (m) { m.className = 'sync-pill ' + state; m.innerText = txt; }
+      if (d) { d.innerText = txt; }
     }
 
     async function fetchFromSheet() {
-      setSyncStatus('syncing', 'Syncing...');
+      setSyncText('syncing', '🔄 Syncing...');
       try {
         const res = await fetch(API_URL);
         const data = await res.json();
-        if (data.yarn && data.yarn.length) stash = data.yarn;
-        if (data.planner && data.planner.length) planner = data.planner;
-        if (data.ideas && data.ideas.length) ideas = data.ideas;
-        if (data.roughNotes && data.roughNotes.length) roughNotes = data.roughNotes;
+        if (data.yarn) stash = data.yarn;
+        if (data.planner) planner = data.planner;
+        if (data.roughNotes) roughNotes = data.roughNotes;
 
         localStorage.setItem('stash_data', JSON.stringify(stash));
         localStorage.setItem('planner_data', JSON.stringify(planner));
-        localStorage.setItem('ideas_data', JSON.stringify(ideas));
         localStorage.setItem('notes_data', JSON.stringify(roughNotes));
-
-        setSyncStatus('synced', '✓ Synced');
+        setSyncText('synced', '✓ Synced');
         render();
-      } catch (err) {
-        setSyncStatus('', 'Offline (Cached)');
+      } catch (e) {
+        setSyncText('', 'Offline (Cached)');
         render();
       }
     }
 
     async function postAction(payload) {
-      setSyncStatus('syncing', 'Saving...');
+      setSyncText('syncing', 'Saving...');
       try {
         await fetch(API_URL, {
           method: 'POST',
@@ -980,785 +1036,711 @@
           body: JSON.stringify(payload)
         });
         setTimeout(fetchFromSheet, 1200);
-      } catch (err) {
-        setSyncStatus('', 'Save failed');
+      } catch (e) {
+        setSyncText('', 'Save failed');
       }
     }
 
-    const FIBER_DENSITY_TABLE = {
-      'fine': { 'acrylic': 380, 'wool': 400, 'cotton': 340 },
-      'dk': { 'acrylic': 240, 'wool': 250, 'cotton': 210 },
-      'aran': { 'acrylic': 190, 'wool': 180, 'cotton': 160 },
-      'chunky': { 'acrylic': 130, 'wool': 120, 'cotton': 100 },
-      'super-chunky': { 'acrylic': 80, 'wool': 70, 'cotton': 50 }
-    };
-
-    function updateFiberCalculation() {
-      const weight = document.getElementById('calc-weight').value;
-      const fiber = document.getElementById('calc-fiber').value;
-      const grams = parseFloat(document.getElementById('calc-grams').value) || 0;
-      const needed = parseFloat(document.getElementById('calc-needed').value) || 0;
-
-      const ratePer100g = (FIBER_DENSITY_TABLE[weight] && FIBER_DENSITY_TABLE[weight][fiber]) 
-        ? FIBER_DENSITY_TABLE[weight][fiber] 
-        : 240;
-
-      document.getElementById('calc-rate-display').innerText = `${ratePer100g}m`;
-
-      const meters = Math.round(grams * (ratePer100g / 100));
-      const yards = Math.round(meters * 1.09361);
-
-      document.getElementById('result-meters').innerText = meters;
-      document.getElementById('result-yards').innerText = yards;
-
-      const verdictEl = document.getElementById('calc-verdict');
-      if (needed > 0 && meters > 0) {
-        if (meters >= needed) {
-          verdictEl.style.color = 'var(--accent)';
-          verdictEl.innerText = `✓ Enough yarn! (+${meters - needed}m spare)`;
-        } else {
-          verdictEl.style.color = '#b84335';
-          verdictEl.innerText = `⚠️ Short by approx ${needed - meters}m`;
-        }
-      } else {
-        verdictEl.innerText = '';
-      }
-    }
-
-    function getAllProjectsList() {
-      const set = new Set();
-      KNOWN_PROJECTS.forEach(name => set.add(name.trim()));
-
-      (planner || []).forEach(p => {
-        if (p && p.name && p.name.trim() !== "" && p.name !== "Project Name") set.add(p.name.trim());
+    // --- Navigation ---
+    function switchTab(tab) {
+      activeTab = tab;
+      ['projects', 'stash', 'patterns', 'grid', 'calculators'].forEach(t => {
+        document.getElementById('view-' + t).style.display = t === tab ? 'block' : 'none';
       });
-      (ideas || []).forEach(i => {
-        if (i && i.name && i.name.trim() !== "" && i.name !== "Project Name") set.add(i.name.trim());
+      document.querySelectorAll('.nav-item, .bottom-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
       });
-      (stash || []).forEach(s => {
-        if (s && s.project && s.project.trim() !== "" && s.project !== "TRUE" && s.project !== "FALSE") {
-          set.add(s.project.trim());
-        }
-      });
-      return Array.from(set).filter(Boolean).sort((a, b) => a.localeCompare(b));
+      render();
     }
 
-    function getAssignedYarnFor(projectName) {
-      if (!projectName) return [];
-      const clean = (str) => String(str || '').toLowerCase().replace(/\s+/g, ' ').trim();
-      const target = clean(projectName);
-      return stash.filter(s => s && s.project && clean(s.project) === target);
+    // --- Status Helpers ---
+    function getStatusClass(status) {
+      const s = (status || '').toLowerCase();
+      if (s.includes('progress') || s === 'yes') return 'st-progress';
+      if (s.includes('ready')) return 'st-ready';
+      if (s.includes('need')) return 'st-needyarn';
+      if (s.includes('pause')) return 'st-paused';
+      if (s.includes('complete')) return 'st-complete';
+      return 'st-notstarted';
     }
 
-    function toggleCompletedArchive() {
-      showCompletedArchive = !showCompletedArchive;
-      const archiveContainer = document.getElementById('completed-list');
-      const toggleBtn = document.getElementById('archive-toggle-btn');
-      const completedCount = planner.filter(p => p.status && p.status.toLowerCase() === 'complete').length;
-      
-      if (archiveContainer) {
-        archiveContainer.style.display = showCompletedArchive ? 'flex' : 'none';
-      }
-      if (toggleBtn) {
-        toggleBtn.innerHTML = showCompletedArchive 
-          ? '📦 Hide Completed Projects' 
-          : `📦 Show Completed Projects (${completedCount})`;
-      }
+    function toggleFeatured(name) {
+      featuredProjectName = (featuredProjectName === name) ? "" : name;
+      localStorage.setItem('featured_project', featuredProjectName);
+      render();
     }
 
-    function searchRavelryByWeightAndYardage(weight, meters) {
-      const weightMap = {
-        'fine': 'fingering',
-        'dk': 'dk',
-        'aran': 'aran',
-        'chunky': 'bulky',
-        'super chunky': 'super-bulky'
+    function stepRow(name, delta) {
+      rowCounters[name] = Math.max(0, (rowCounters[name] || 0) + delta);
+      localStorage.setItem('row_counters_data', JSON.stringify(rowCounters));
+      render();
+    }
+
+    // --- PDF Handling ---
+    function uploadProjectPdf(name) {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'application/pdf,image/*';
+      inp.onchange = async e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        await dbPut('pdf_' + name, f);
+        pdfMeta[name] = f.name;
+        localStorage.setItem('project_pdfs_meta', JSON.stringify(pdfMeta));
+        render();
       };
-      const cleanWeight = (weight || 'dk').trim().toLowerCase();
-      const ravelryWeight = weightMap[cleanWeight] || cleanWeight;
+      inp.click();
+    }
 
-      let url = `https://www.ravelry.com/patterns/search#craft=crochet&weight=${encodeURIComponent(ravelryWeight)}`;
-      const m = parseInt(meters);
-      if (m && m > 0) {
-        const minMeters = Math.max(0, Math.floor(m * 0.85));
-        const maxMeters = Math.ceil(m * 1.15);
-        url += `&meterage=${minMeters}%7C${maxMeters}`;
-      }
+    async function viewProjectPdf(name) {
+      const blob = await dbGet('pdf_' + name);
+      if (!blob) return alert('No PDF attached yet. Click Edit to attach one.');
+      const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     }
 
-    // Row Counter
-    window.adjustProjectRow = function(encodedName, delta) {
-      const projectName = decodeURIComponent(encodedName);
-      const current = projectRowCounters[projectName] || 0;
-      projectRowCounters[projectName] = Math.max(0, current + delta);
-      localStorage.setItem('row_counters_data', JSON.stringify(projectRowCounters));
-      render();
-    };
+    // --- Projects Rendering ---
+    function renderProjects() {
+      const q = document.getElementById('proj-search').value.toLowerCase();
+      const sortMode = document.getElementById('proj-sort').value;
 
-    window.resetProjectRow = function(encodedName) {
-      const projectName = decodeURIComponent(encodedName);
-      if (confirm(`Reset row counter for "${projectName}" back to 0?`)) {
-        projectRowCounters[projectName] = 0;
-        localStorage.setItem('row_counters_data', JSON.stringify(projectRowCounters));
-        render();
+      // Status counts for chips
+      const counts = { active: 0, 'In progress': 0, 'Ready to go': 0, 'Need yarn': 0, 'Not started': 0, 'Paused': 0, 'Complete': 0, all: planner.length };
+      planner.forEach(p => {
+        const st = (p.status || 'Not started').trim();
+        if (st.toLowerCase() !== 'complete') counts.active++;
+        if (st.toLowerCase().includes('progress')) counts['In progress']++;
+        else if (st.toLowerCase().includes('ready')) counts['Ready to go']++;
+        else if (st.toLowerCase().includes('need')) counts['Need yarn']++;
+        else if (st.toLowerCase().includes('pause')) counts['Paused']++;
+        else if (st.toLowerCase().includes('complete')) counts['Complete']++;
+        else counts['Not started']++;
+      });
+
+      const chipDefs = [
+        { id: 'active', label: `Active ${counts.active}`, dot: null },
+        { id: 'In progress', label: `In progress ${counts['In progress']}`, dot: '#c96459' },
+        { id: 'Ready to go', label: `Ready to go ${counts['Ready to go']}`, dot: '#3182ce' },
+        { id: 'Need yarn', label: `Need yarn ${counts['Need yarn']}`, dot: '#d69e2e' },
+        { id: 'Not started', label: `Not started ${counts['Not started']}`, dot: '#718096' },
+        { id: 'Paused', label: `Paused ${counts['Paused']}`, dot: '#805ad5' },
+        { id: 'Complete', label: `Complete ${counts['Complete']}`, dot: '#38a169' },
+        { id: 'all', label: `All ${counts.all}`, dot: null }
+      ];
+
+      document.getElementById('proj-status-chips').innerHTML = chipDefs.map(c => `
+        <button class="filter-chip ${projStatusFilter === c.id ? 'active' : ''}" onclick="projStatusFilter='${c.id}'; render();">
+          ${c.dot ? `<span class="dot" style="background:${c.dot};"></span>` : ''}
+          ${c.label}
+        </button>
+      `).join('');
+
+      // Featured Project Hero
+      let featured = planner.find(p => p.name === featuredProjectName) || planner.find(p => (p.status || '').toLowerCase().includes('progress'));
+      const featContainer = document.getElementById('featured-project-container');
+      if (featured) {
+        const curRow = rowCounters[featured.name] || 0;
+        const goalRows = rowGoals[featured.name] || 0;
+        const pct = goalRows > 0 ? Math.min(100, Math.round((curRow / goalRows) * 100)) : 0;
+        const assigned = stash.filter(s => (s.project || '').trim().toLowerCase() === featured.name.trim().toLowerCase());
+        const encFeat = encodeURIComponent(featured.name);
+
+        featContainer.innerHTML = `
+          <div class="featured-card">
+            <div>
+              <div class="featured-kicker">
+                <span>Currently working on</span>
+                <span class="status-pill ${getStatusClass(featured.status)}">${featured.status}</span>
+              </div>
+              <div class="featured-title">${featured.name}</div>
+              <div class="featured-meta">
+                ${featured.hook ? `Hook ${featured.hook} • ` : ''}${featured.pattern || 'Freehand'}
+              </div>
+              <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">Notes</div>
+              <div class="featured-notes-box">${featured.notes || 'No notes added yet. Click Edit notes to add reminders.'}</div>
+              <div>
+                ${assigned.map(y => `<span class="yarn-chip">${y.name} • ${y.colour}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="featured-counter-panel">
+              <div>
+                <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Row Counter</div>
+                <div style="display:flex; align-items:baseline; gap:8px;">
+                  <span class="counter-big-num">${curRow}</span>
+                  ${goalRows > 0 ? `<span style="font-size:0.9rem; color:var(--text-muted); font-weight:600;">of ${goalRows} rows</span>` : `<span style="font-size:0.9rem; color:var(--text-muted); font-weight:600;">rows</span>`}
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${goalRows > 0 ? pct : 0}%;"></div></div>
+              </div>
+              <div>
+                <div class="counter-btn-row">
+                  <button class="counter-btn-minus" onclick="stepRow(decodeURIComponent('${encFeat}'), -1)">−</button>
+                  <button class="counter-btn-plus" onclick="stepRow(decodeURIComponent('${encFeat}'), 1)">+</button>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  ${pdfMeta[featured.name]
+                    ? `<button class="btn-secondary" onclick="viewProjectPdf(decodeURIComponent('${encFeat}'))">📄 Open pattern PDF</button>`
+                    : `<button class="btn-secondary" onclick="uploadProjectPdf(decodeURIComponent('${encFeat}'))">📎 Attach PDF</button>`}
+                  <button class="btn-secondary" onclick="openProjectModal(${featured.rowIndex})">✏️ Edit notes</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        featContainer.innerHTML = '';
       }
-    };
 
-    // Pattern / PDF Attachment
-    window.attachPdfToProject = function(encodedName) {
-      const projectName = decodeURIComponent(encodedName);
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'application/pdf,image/*';
-      input.onchange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
+      // Filter & Sort Cards
+      let list = planner.filter(p => {
+        if (q && !(p.name + ' ' + p.notes + ' ' + p.yarn).toLowerCase().includes(q)) return false;
+        const st = (p.status || 'Not started').toLowerCase();
+        if (projStatusFilter === 'all') return true;
+        if (projStatusFilter === 'active') return st !== 'complete';
+        return st.includes(projStatusFilter.toLowerCase());
+      });
 
-        try {
-          await savePdfBlobToDb(projectName, file);
-          projectPdfsMeta[projectName] = { name: file.name, size: file.size };
-          if (projectRowCounters[projectName] === undefined) {
-            projectRowCounters[projectName] = 0;
-          }
-
-          localStorage.setItem('project_pdfs_meta', JSON.stringify(projectPdfsMeta));
-          localStorage.setItem('row_counters_data', JSON.stringify(projectRowCounters));
-          render();
-        } catch (err) {
-          alert('Could not save file to device storage.');
-        }
-      };
-      input.click();
-    };
-
-    window.openProjectPdf = async function(encodedName) {
-      const projectName = decodeURIComponent(encodedName);
-      try {
-        const blob = await getPdfBlobFromDb(projectName);
-        if (blob) {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.target = '_blank';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        } else {
-          alert('PDF could not be found. Please re-attach the file.');
-        }
-      } catch (e) {
-        alert('Error reading PDF file.');
+      if (sortMode === 'alpha') {
+        list.sort((a, b) => a.name.localeCompare(b.name));
       }
-    };
 
-    window.removeProjectPdf = async function(encodedName) {
-      const projectName = decodeURIComponent(encodedName);
-      if (!confirm(`Remove attached pattern and row counter for "${projectName}"?`)) return;
-      await removePdfBlobFromDb(projectName);
-      delete projectPdfsMeta[projectName];
-      delete projectRowCounters[projectName];
-      localStorage.setItem('project_pdfs_meta', JSON.stringify(projectPdfsMeta));
-      localStorage.setItem('row_counters_data', JSON.stringify(projectRowCounters));
+      document.getElementById('projects-grid').innerHTML = list.map(p => {
+        const assigned = stash.filter(s => (s.project || '').trim().toLowerCase() === p.name.trim().toLowerCase());
+        const r = rowCounters[p.name] || 0;
+        const isStarred = featured && featured.name === p.name;
+        const enc = encodeURIComponent(p.name);
+        const isUrl = p.pattern && p.pattern.startsWith('http');
+
+        return `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <div class="card-title">${p.name}</div>
+                <button class="star-btn ${isStarred ? 'starred' : ''}" title="Feature project" onclick="toggleFeatured(decodeURIComponent('${enc}'))">${isStarred ? '★' : '☆'}</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <span class="status-pill ${getStatusClass(p.status)}">${p.status}</span>
+                <span class="card-sub">${p.hook ? `Hook ${p.hook} • ` : ''}${isUrl ? `<a href="${p.pattern}" target="_blank" style="color:var(--primary);">Link</a>` : (p.pattern || 'Freehand')}</span>
+              </div>
+              ${p.notes ? `<div class="note-box">${p.notes}</div>` : ''}
+              <div style="margin-top:6px;">
+                ${assigned.map(y => `<span class="yarn-chip">${y.name} • ${y.colour}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <div class="mini-counter">
+                <span style="font-size:0.82rem; font-weight:800; color:var(--primary); min-width:52px;">Row ${r}</span>
+                <button class="mini-step" onclick="stepRow(decodeURIComponent('${enc}'), -1)">−</button>
+                <button class="mini-step plus" onclick="stepRow(decodeURIComponent('${enc}'), 1)">+</button>
+              </div>
+              <button class="btn-secondary" onclick="openProjectModal(${p.rowIndex})">Edit</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Quick Notes
+      document.getElementById('notes-list').innerHTML = roughNotes.map((n, idx) => `
+        <div class="note-item">
+          <span>${typeof n === 'object' ? n.text : n}</span>
+          <button onclick="deleteQuickNote(${idx})" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // --- Yarn Stash Rendering (Alphabetical + Stacking + Used State + Notes) ---
+    function setYarnFilter(f, btn) {
+      yarnFilter = f;
+      document.querySelectorAll('#yarn-filter-chips .filter-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
       render();
-    };
+    }
 
-    // Stacking and Alphabetical Sorting
-    function getStackedStash(rawList) {
+    function getStackedStash(list) {
       const map = new Map();
-      rawList.forEach(item => {
+      list.forEach(item => {
         const key = [
           (item.name || '').trim().toLowerCase(),
           (item.weight || '').trim().toLowerCase(),
           (item.colour || '').trim().toLowerCase(),
           (item.shade || '').trim().toLowerCase(),
-          Boolean(item.isScrap)
+          Boolean(item.isScrap),
+          Boolean(item.isUsed)
         ].join('|');
 
         if (!map.has(key)) {
           map.set(key, { ...item, count: 1, rowIndices: [item.rowIndex] });
         } else {
-          const existing = map.get(key);
-          existing.count += 1;
-          existing.rowIndices.push(item.rowIndex);
+          const ex = map.get(key);
+          ex.count++;
+          ex.rowIndices.push(item.rowIndex);
         }
       });
 
-      // Alphabetical sorting: Brand/Name first, then Colour
       return Array.from(map.values()).sort((a, b) => {
-        const nameA = (a.name || '').trim().toLowerCase();
-        const nameB = (b.name || '').trim().toLowerCase();
-        if (nameA !== nameB) {
-          return nameA.localeCompare(nameB);
-        }
-        const colA = (a.colour || '').trim().toLowerCase();
-        const colB = (b.colour || '').trim().toLowerCase();
-        return colA.localeCompare(colB);
+        const na = (a.name || '').toLowerCase();
+        const nb = (b.name || '').toLowerCase();
+        if (na !== nb) return na.localeCompare(nb);
+        return (a.colour || '').toLowerCase().localeCompare((b.colour || '').toLowerCase());
       });
     }
 
-    // Non-jumping increment and decrement
-    window.incrementYarnGroup = function(yarnIndex) {
-      const stacked = getStackedStash(stash);
-      const yarn = stacked[yarnIndex];
-      if (!yarn) return;
+    function renderStash() {
+      const q = document.getElementById('yarn-search').value.toLowerCase();
 
-      const newEntry = {
-        name: yarn.name,
-        weight: yarn.weight,
-        colour: yarn.colour,
-        shade: yarn.shade,
-        hook: yarn.hook,
-        isScrap: yarn.isScrap,
-        hasTag: yarn.hasTag,
-        project: yarn.project || "",
-        grams: yarn.grams || "",
-        meters: yarn.meters || ""
-      };
-      
-      stash.push({ ...newEntry, rowIndex: stash.length + 2 });
-      localStorage.setItem('stash_data', JSON.stringify(stash));
-      render();
-      postAction({ action: 'ADD_YARN', yarn: newEntry });
-    };
+      const filtered = stash.filter(y => {
+        if (q && !(y.name + ' ' + y.colour + ' ' + y.weight + ' ' + (y.notes || '')).toLowerCase().includes(q)) return false;
+        if (yarnFilter === 'used') return Boolean(y.isUsed);
+        if (y.isUsed) return false; // Hide used skeins from active stash tabs
+        if (yarnFilter === 'available') return !y.project;
+        if (yarnFilter === 'assigned') return Boolean(y.project);
+        if (yarnFilter === 'scrap') return Boolean(y.isScrap);
+        if (yarnFilter === 'DK' || yarnFilter === 'Chunky') return y.weight === yarnFilter;
+        return true;
+      });
 
-    window.decrementYarnGroup = function(yarnIndex) {
-      const stacked = getStackedStash(stash);
-      const yarn = stacked[yarnIndex];
-      if (!yarn || !yarn.rowIndices || yarn.rowIndices.length === 0) return;
+      const stacked = getStackedStash(filtered);
 
-      const removeRowIndex = yarn.rowIndices[yarn.rowIndices.length - 1];
-      stash = stash.filter(i => i.rowIndex !== removeRowIndex);
-      localStorage.setItem('stash_data', JSON.stringify(stash));
-      render();
-      postAction({ action: 'DELETE_YARN', rowIndex: removeRowIndex });
-    };
+      document.getElementById('yarn-grid').innerHTML = stacked.map(y => `
+        <div class="card ${y.isUsed ? 'used-up' : ''}">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="card-title">${y.name} ${y.count > 1 ? `<span style="color:var(--primary); font-size:0.85rem;">×${y.count}</span>` : ''}</div>
+                <div class="card-sub">${y.colour}${y.shade ? ` • Shade ${y.shade}` : ''}</div>
+              </div>
+              <span class="tag-pill">${y.weight}</span>
+            </div>
 
-    function openAssignPicker(rowIndex) {
-      skeinBeingAssigned = rowIndex;
+            <div style="margin:6px 0;">
+              ${y.hook ? `<span class="tag-pill">Hook ${y.hook}mm</span>` : ''}
+              ${y.isScrap ? `<span class="tag-pill" style="background:#feebe8; color:#b84335;">Scrap</span>` : ''}
+              ${y.isUsed ? `<span class="tag-pill">Used up</span>` : ''}
+              ${y.project ? `<span class="yarn-chip">🧵 ${y.project}</span>` : ''}
+            </div>
+
+            ${y.notes ? `<div class="note-box">${y.notes}</div>` : ''}
+          </div>
+
+          <div class="card-footer">
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button class="btn-secondary" onclick="openAssignModal(${y.rowIndex})">Assign</button>
+              <button class="btn-secondary" onclick="openYarnModal(${y.rowIndex})">Edit</button>
+              <button class="btn-secondary" onclick="toggleYarnUsed(${y.rowIndex})">${y.isUsed ? 'Restore' : 'Mark used'}</button>
+            </div>
+            <div class="mini-counter">
+              <button class="mini-step" onclick="adjustYarnCount(${y.rowIndex}, -1)">−</button>
+              <button class="mini-step plus" onclick="adjustYarnCount(${y.rowIndex}, 1)">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleYarnUsed(rowIndex) {
       const item = stash.find(s => s.rowIndex === rowIndex);
-      const skeinName = item ? (item.name + ' (' + item.colour + ')') : 'this skein';
-      document.getElementById('assign-picker-subtitle').innerText = 'Assign project for ' + skeinName + ':';
-
-      const allProjects = getAllProjectsList();
-      const container = document.getElementById('picker-items-container');
-
-      container.innerHTML = allProjects.map(proj => `
-        <div class="picker-item" onclick="selectProjectFromPicker('${proj.replace(/'/g, "\\'")}')">
-          <span>🧵 ${proj}</span>
-          ${item && item.project && item.project.trim().toLowerCase() === proj.trim().toLowerCase() 
-            ? '<span style="color:var(--primary); font-weight:700;">✓ Active</span>' 
-            : '<span style="color:var(--text-muted); font-size:0.8rem;">Select →</span>'}
-        </div>
-      `).join('');
-
-      openModal('assign-picker-modal');
+      if (!item) return;
+      item.isUsed = !item.isUsed;
+      localStorage.setItem('stash_data', JSON.stringify(stash));
+      render();
+      postAction({ action: 'TOGGLE_YARN_USED', rowIndex, isUsed: item.isUsed });
     }
 
-    function selectProjectFromPicker(projectName) {
-      if (!skeinBeingAssigned) return;
-      const item = stash.find(s => s.rowIndex === Number(skeinBeingAssigned));
-      if (item) {
-        item.project = projectName;
+    function adjustYarnCount(rowIndex, delta) {
+      const target = stash.find(s => s.rowIndex === rowIndex);
+      if (!target) return;
+
+      if (delta > 0) {
+        const clone = { ...target, rowIndex: stash.length + 2 };
+        stash.push(clone);
         localStorage.setItem('stash_data', JSON.stringify(stash));
-      }
-      render();
-      closeModal('assign-picker-modal');
-      postAction({ action: 'UPDATE_PROJECT', rowIndex: skeinBeingAssigned, project: projectName });
-    }
-
-    function unassignCurrentSkein() {
-      if (!skeinBeingAssigned) return;
-      const item = stash.find(s => s.rowIndex === Number(skeinBeingAssigned));
-      if (item) {
-        item.project = "";
+        render();
+        postAction({ action: 'ADD_YARN', yarn: clone });
+      } else {
+        if (!confirm(`Remove 1 skein of ${target.name} (${target.colour})?`)) return;
+        stash = stash.filter(s => s.rowIndex !== rowIndex);
         localStorage.setItem('stash_data', JSON.stringify(stash));
-      }
-      render();
-      closeModal('assign-picker-modal');
-      postAction({ action: 'UPDATE_PROJECT', rowIndex: skeinBeingAssigned, project: "" });
-    }
-
-    function createNewProjectFromPicker() {
-      const custom = prompt('Enter new project name:');
-      if (custom && custom.trim() !== '') {
-        KNOWN_PROJECTS.push(custom.trim());
-        selectProjectFromPicker(custom.trim());
+        render();
+        postAction({ action: 'DELETE_YARN', rowIndex });
       }
     }
 
-    function setFilter(filter) {
-      currentFilter = filter;
-      document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
-      event.target.classList.add('active');
+    // --- Patterns Rendering ---
+    function setPatternFilter(f, btn) {
+      patFilter = f;
+      document.querySelectorAll('#pat-filter-chips .filter-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
       render();
     }
 
-    function switchTab(tab) {
-      activeTab = tab;
-      document.getElementById('tab-yarn').classList.toggle('active', tab === 'yarn');
-      document.getElementById('tab-projects').classList.toggle('active', tab === 'projects');
-      document.getElementById('tab-stats').classList.toggle('active', tab === 'stats');
-
-      document.getElementById('filter-container').style.display = tab === 'yarn' ? 'flex' : 'none';
-      document.getElementById('search-bar').style.display = tab === 'stats' ? 'none' : 'block';
-      document.getElementById('main-fab').style.display = tab === 'stats' ? 'none' : 'flex';
-
-      document.getElementById('yarn-list').style.display = tab === 'yarn' ? 'flex' : 'none';
-      document.getElementById('projects-view').style.display = tab === 'projects' ? 'block' : 'none';
-      document.getElementById('stats-view').style.display = tab === 'stats' ? 'block' : 'none';
-
-      if (tab === 'yarn') document.getElementById('view-title').innerText = 'Yarn Stash';
-      if (tab === 'projects') document.getElementById('view-title').innerText = 'Projects & Ideas';
-      if (tab === 'stats') document.getElementById('view-title').innerText = 'Stash Stats';
-
-      render();
-    }
-
-    function handleFabClick() {
-      if (activeTab === 'yarn') openModal('add-yarn-modal');
-      else if (activeTab === 'projects') openModal('add-idea-modal');
-    }
-
-    function renderStats() {
-      const total = stash.length;
-      if (total === 0) return;
-
-      const withProjects = stash.filter(i => i.project && i.project.trim() !== "").length;
-      const scraps = stash.filter(i => i.isScrap).length;
-      const newItems = total - scraps;
-
-      document.getElementById('metric-proj').innerText = ((withProjects / total) * 100).toFixed(1) + '%';
-      document.getElementById('metric-new').innerText = ((newItems / total) * 100).toFixed(1) + '%';
-      document.getElementById('metric-scrap').innerText = ((scraps / total) * 100).toFixed(1) + '%';
-
-      const weightCounts = {};
-      stash.forEach(i => {
-        const w = (i.weight || 'Unknown').trim();
-        weightCounts[w] = (weightCounts[w] || 0) + 1;
+    async function renderPatterns() {
+      const q = document.getElementById('pat-search').value.toLowerCase();
+      const filtered = patterns.filter(p => {
+        if (q && !(p.name + ' ' + p.yarn + ' ' + p.craft).toLowerCase().includes(q)) return false;
+        if (patFilter === 'all') return true;
+        return p.status === patFilter || p.craft === patFilter;
       });
-      const sortedWeights = Object.entries(weightCounts).sort((a,b) => b[1] - a[1]);
-      const maxWeightCount = sortedWeights[0] ? sortedWeights[0][1] : 1;
 
-      document.getElementById('weight-bars').innerHTML = sortedWeights.map(([weight, count]) => `
-        <div class="bar-row">
-          <div class="bar-label">${weight}</div>
-          <div class="bar-track"><div class="bar-fill" style="width: ${(count / maxWeightCount) * 100}%"></div></div>
-          <div class="bar-count">${count}</div>
-        </div>
-      `).join('');
-
-      const colourCounts = {};
-      stash.forEach(i => {
-        const c = (i.colour || 'Other').trim();
-        colourCounts[c] = (colourCounts[c] || 0) + 1;
-      });
-      const sortedColours = Object.entries(colourCounts).sort((a,b) => b[1] - a[1]);
-      const maxColourCount = sortedColours[0] ? sortedColours[0][1] : 1;
-
-      document.getElementById('colour-bars').innerHTML = sortedColours.map(([colour, count]) => `
-        <div class="bar-row">
-          <div class="bar-label">${colour}</div>
-          <div class="bar-track"><div class="bar-fill" style="width: ${(count / maxColourCount) * 100}%; background: #b8a6d6;"></div></div>
-          <div class="bar-count">${count}</div>
-        </div>
-      `).join('');
-    }
-
-    function renderProjectCard(p) {
-      const assignedSkeins = getAssignedYarnFor(p.name);
-      const isPatternUrl = p.pattern && (p.pattern.startsWith('http') || p.pattern.includes('.com') || p.pattern.includes('.it'));
-      const patternUrl = isPatternUrl ? (p.pattern.startsWith('http') ? p.pattern : 'https://' + p.pattern) : null;
-      const pdfMeta = projectPdfsMeta[p.name];
-      const hasPdf = Boolean(pdfMeta);
-      const rowCount = projectRowCounters[p.name] !== undefined ? projectRowCounters[p.name] : null;
-      const encName = encodeURIComponent(p.name);
-
-      return `
+      const grid = document.getElementById('patterns-grid');
+      grid.innerHTML = filtered.map((p, idx) => `
         <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">🧶 ${p.name}</div>
-              <div class="card-subtitle">
-                ${patternUrl 
-                  ? `<a href="${patternUrl}" target="_blank" class="btn-action" style="padding:2px 8px; font-size:0.75rem; margin-top:3px;">🔗 Open Pattern Link</a>`
-                  : `Pattern: ${p.pattern || 'Freehand'}`}
-                ${p.hook ? ' • Hook ' + p.hook : ''}
-              </div>
+          <div>
+            <div id="pat-img-${p.id}" class="pattern-cover">No image</div>
+            <div class="card-top">
+              <div class="card-title">${p.name}</div>
+              <span class="status-pill ${p.status === 'Purchased' ? 'st-complete' : 'st-needyarn'}">${p.status}</span>
             </div>
-            <span class="tag ${p.status && p.status.toLowerCase() === 'complete' ? 'status-complete' : 'status-ready'}">${p.status || 'Active'}</span>
-          </div>
-          <div class="tags">
-            ${p.yarn ? `<span class="tag">Spec: ${p.yarn}</span>` : ''}
-          </div>
-          ${p.notes ? `<div class="card-notes"><b>Note:</b> ${p.notes}</div>` : ''}
-
-          <!-- Assigned Yarn Section -->
-          <div class="assigned-yarn-container">
-            <div class="assigned-yarn-title">🧶 Assigned Yarn (${assignedSkeins.length})</div>
-            <div class="assigned-yarn-list">
-              ${assignedSkeins.length > 0 
-                ? assignedSkeins.map(s => `
-                    <div class="assigned-yarn-chip">
-                      <b>${s.name}</b> (${s.colour || ''} ${s.weight || ''}${s.isScrap ? ' • scrap' : ''})
-                    </div>
-                  `).join('')
-                : '<span style="font-size:0.8rem; color:var(--text-muted); font-style:italic;">None assigned yet</span>'
-              }
+            <div style="margin:6px 0;">
+              <span class="tag-pill">${p.craft}</span>
+              ${p.yarn ? `<span class="tag-pill">${p.yarn}</span>` : ''}
+              ${p.amount ? `<span class="tag-pill">${p.amount}</span>` : ''}
             </div>
           </div>
+          <div class="card-footer">
+            ${p.link ? `<a href="${p.link}" target="_blank" class="btn-secondary">🔗 Open Link</a>` : '<span></span>'}
+            <button onclick="deletePattern('${p.id}')" style="background:none; border:none; color:#b84335; font-size:0.8rem; cursor:pointer;">Delete</button>
+          </div>
+        </div>
+      `).join('');
 
-          <!-- Attached PDF File Info Bar -->
-          ${hasPdf ? `
-            <div class="pdf-attachment-bar">
-              <span class="pdf-name-text">📄 ${pdfMeta.name}</span>
-              <div style="display:flex; gap:6px;">
-                <button class="btn-action" style="padding:4px 10px; font-size:0.75rem;" onclick="openProjectPdf('${encName}')">View File</button>
-                <button class="delete-btn" style="padding:2px 6px; font-size:0.85rem;" onclick="removeProjectPdf('${encName}')">✕</button>
-              </div>
-            </div>
-          ` : ''}
+      for (const p of filtered) {
+        if (p.hasImage) {
+          const blob = await dbGet('pat_img_' + p.id);
+          const el = document.getElementById('pat-img-' + p.id);
+          if (blob && el) {
+            const url = URL.createObjectURL(blob);
+            el.outerHTML = `<img src="${url}" class="pattern-cover" />`;
+          }
+        }
+      }
+    }
 
-          <!-- Row Counter: ONLY shows if PDF is attached -->
-          ${hasPdf ? `
-            <div class="row-counter-card">
-              <div class="row-counter-info">
-                <span class="row-counter-label">Row Counter</span>
-                <span class="row-counter-num">Row ${rowCount || 0}</span>
-              </div>
-              <div class="row-counter-controls">
-                <button class="step-btn" onclick="adjustProjectRow('${encName}', -1)">–</button>
-                <button class="step-btn plus" onclick="adjustProjectRow('${encName}', 1)">+</button>
-                <button class="delete-btn" style="font-size:0.75rem; padding:4px;" onclick="resetProjectRow('${encName}')">Reset</button>
-              </div>
-            </div>
-          ` : ''}
+    function openPatternModal() { openModal('pattern-modal'); }
 
-          <div class="card-actions">
-            <button class="btn-action" onclick="openEditPlanner(${p.rowIndex})">✏️ Edit Project</button>
-            <button class="btn-action" onclick="attachPdfToProject('${encName}')">📄 ${hasPdf ? 'Replace PDF' : 'Attach PDF / Pattern'}</button>
+    async function savePatternModal() {
+      const name = document.getElementById('pat-name').value.trim();
+      if (!name) return alert('Enter a pattern title');
+      const id = 'pat_' + Date.now();
+      const fileInp = document.getElementById('pat-image');
+      let hasImage = false;
+
+      if (fileInp.files && fileInp.files[0]) {
+        await dbPut('pat_img_' + id, fileInp.files[0]);
+        hasImage = true;
+      }
+
+      patterns.unshift({
+        id,
+        name,
+        status: document.getElementById('pat-status').value,
+        craft: document.getElementById('pat-craft').value,
+        yarn: document.getElementById('pat-yarn').value.trim(),
+        amount: document.getElementById('pat-amount').value.trim(),
+        link: document.getElementById('pat-link').value.trim(),
+        hasImage
+      });
+
+      localStorage.setItem('patterns_data', JSON.stringify(patterns));
+      closeModal('pattern-modal');
+      render();
+    }
+
+    function deletePattern(id) {
+      if (!confirm('Remove this pattern?')) return;
+      patterns = patterns.filter(p => p.id !== id);
+      localStorage.setItem('patterns_data', JSON.stringify(patterns));
+      render();
+    }
+
+    // --- Grid Design Follower ---
+    function handleGridUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      dbPut('active_grid_img', file).then(() => {
+        gridState.hasImg = true;
+        gridState.currentRow = 1;
+        saveGridSettings();
+      });
+    }
+
+    function saveGridSettings() {
+      gridState.rows = Math.max(1, parseInt(document.getElementById('grid-rows').value) || 20);
+      gridState.cols = Math.max(1, parseInt(document.getElementById('grid-cols').value) || 20);
+      gridState.dir = document.getElementById('grid-dir').value;
+      gridState.currentRow = Math.min(gridState.rows, Math.max(1, gridState.currentRow));
+      localStorage.setItem('grid_follower_state', JSON.stringify(gridState));
+      renderGrid();
+    }
+
+    function stepGridRow(delta) {
+      gridState.currentRow = Math.min(gridState.rows, Math.max(1, gridState.currentRow + delta));
+      localStorage.setItem('grid_follower_state', JSON.stringify(gridState));
+      renderGrid();
+    }
+
+    async function renderGrid() {
+      document.getElementById('grid-rows').value = gridState.rows;
+      document.getElementById('grid-cols').value = gridState.cols;
+      document.getElementById('grid-dir').value = gridState.dir;
+      document.getElementById('grid-row-label').innerText = `Row ${gridState.currentRow} / ${gridState.rows}`;
+
+      if (!gridState.hasImg) return;
+      const blob = await dbGet('active_grid_img');
+      if (!blob) return;
+
+      const url = URL.createObjectURL(blob);
+      const rowHeightPct = 100 / gridState.rows;
+      const activeIdxFromTop = gridState.dir === 'bottom-up'
+        ? (gridState.rows - gridState.currentRow)
+        : (gridState.currentRow - 1);
+
+      const topPct = activeIdxFromTop * rowHeightPct;
+
+      // Build subtle grid lines & active row highlight
+      document.getElementById('grid-canvas-area').innerHTML = `
+        <div class="grid-stage">
+          <img src="${url}" />
+          <div class="grid-overlay" style="
+            background-size: ${100 / gridState.cols}% ${rowHeightPct}%;
+            background-image: linear-gradient(to right, rgba(44,39,36,0.22) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(44,39,36,0.22) 1px, transparent 1px);
+          ">
+            <div style="
+              position: absolute;
+              left: 0; right: 0;
+              top: ${topPct}%;
+              height: ${rowHeightPct}%;
+              background: rgba(201, 100, 89, 0.28);
+              border-top: 2px solid #c96459;
+              border-bottom: 2px solid #c96459;
+              box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.45);
+            "></div>
           </div>
         </div>
       `;
     }
 
-    function render() {
-      if (activeTab === 'stats') {
-        renderStats();
-        return;
-      }
+    // --- Calculators ---
+    const FIBER_RATES = {
+      'fine': { acrylic: 380, wool: 400, cotton: 340 },
+      'dk': { acrylic: 240, wool: 250, cotton: 210 },
+      'aran': { acrylic: 190, wool: 180, cotton: 160 },
+      'chunky': { acrylic: 130, wool: 120, cotton: 100 },
+      'super-chunky': { acrylic: 80, wool: 70, cotton: 50 }
+    };
 
-      const query = document.getElementById('search-bar').value.toLowerCase();
+    function calcScrapLength() {
+      const w = document.getElementById('calc-weight').value;
+      const f = document.getElementById('calc-fiber').value;
+      const g = parseFloat(document.getElementById('calc-grams').value) || 0;
+      const rate = FIBER_RATES[w][f] || 240;
+      const m = Math.round(g * (rate / 100));
+      document.getElementById('res-meters').innerText = m;
+      document.getElementById('res-yards').innerText = Math.round(m * 1.09361);
+    }
 
-      if (activeTab === 'yarn') {
-        const filtered = stash.filter(item => {
-          const matchQuery = (item.name + " " + item.colour + " " + (item.shade || '') + " " + item.weight).toLowerCase().includes(query);
-          if (!matchQuery) return false;
-          if (currentFilter === 'all') return true;
-          if (currentFilter === 'unassigned') return !item.project;
-          if (currentFilter === 'in-project') return Boolean(item.project);
-          if (currentFilter === 'scrap') return item.isScrap;
-          return item.weight === currentFilter;
-        });
+    const GAUGE_PRESETS = {
+      'fine': { sts: 28, rows: 36 },
+      'dk': { sts: 22, rows: 28 },
+      'aran': { sts: 18, rows: 24 },
+      'chunky': { sts: 14, rows: 18 },
+      'super-chunky': { sts: 10, rows: 14 }
+    };
 
-        const stacked = getStackedStash(filtered);
-
-        document.getElementById('yarn-list').innerHTML = stacked.map((item, idx) => `
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <div class="card-title">
-                  ${item.name || 'Unnamed Skein'}
-                  ${item.count > 1 ? `<span class="qty-badge">x${item.count}</span>` : ''}
-                </div>
-                <div class="card-subtitle">${item.colour} ${item.shade ? '• Shade ' + item.shade : ''}</div>
-              </div>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <button class="qty-btn" onclick="decrementYarnGroup(${idx})">–</button>
-                <button class="qty-btn" onclick="incrementYarnGroup(${idx})">+</button>
-                <span class="tag">${item.weight}</span>
-              </div>
-            </div>
-            <div class="tags">
-              ${item.hook ? `<span class="tag">Hook: ${item.hook}mm</span>` : ''}
-              ${item.grams ? `<span class="tag">⚖️ ${item.grams}g</span>` : ''}
-              ${item.meters ? `<span class="tag">📏 ${item.meters}m</span>` : ''}
-              ${item.isScrap ? `<span class="tag scrap">Scrap</span>` : '<span class="tag">Full Skein</span>'}
-              ${item.hasTag ? `<span class="tag">🏷️ Tag</span>` : ''}
-              ${item.project ? `<span class="tag project">🧵 ${item.project}</span>` : ''}
-            </div>
-            <div class="card-actions">
-              <button class="btn-assign" onclick="openAssignPicker(${item.rowIndex})">
-                <span>${item.project ? '🧵 ' + item.project : '-- Assign Project --'}</span>
-                <span style="color:var(--text-muted); font-size:0.75rem;">▼</span>
-              </button>
-              <button class="btn-action" onclick="searchRavelryByWeightAndYardage('${item.weight}', '${item.meters || ''}')">
-                🔍 Ravelry
-              </button>
-              <button class="delete-btn" onclick="deleteYarn(${item.rowIndex})">Delete</button>
-            </div>
-          </div>
-        `).join('');
-      } else if (activeTab === 'projects') {
-        const activeProjects = planner.filter(p => !p.status || p.status.toLowerCase() !== 'complete');
-        const completedProjects = planner.filter(p => p.status && p.status.toLowerCase() === 'complete');
-
-        const toggleBtn = document.getElementById('archive-toggle-btn');
-        if (toggleBtn) {
-          toggleBtn.innerHTML = showCompletedArchive 
-            ? '📦 Hide Completed Projects' 
-            : `📦 Show Completed Projects (${completedProjects.length})`;
-        }
-
-        document.getElementById('planner-list').innerHTML = activeProjects.length > 0 
-          ? activeProjects.map(renderProjectCard).join('')
-          : '<div style="font-size:0.85rem; color:var(--text-muted); font-style:italic; padding:8px 0;">No active projects right now.</div>';
-
-        document.getElementById('completed-list').innerHTML = completedProjects.map(renderProjectCard).join('');
-
-        document.getElementById('ideas-list').innerHTML = ideas.map(i => {
-          const assignedSkeins = getAssignedYarnFor(i.name);
-          const hasLink = i.patternLink && i.patternLink.startsWith('http');
-          const pdfMeta = projectPdfsMeta[i.name];
-          const hasPdf = Boolean(pdfMeta);
-          const rowCount = projectRowCounters[i.name] !== undefined ? projectRowCounters[i.name] : null;
-          const encName = encodeURIComponent(i.name);
-
-          return `
-            <div class="card">
-              <div class="card-head">
-                <div>
-                  <div class="card-title">💡 ${i.name}</div>
-                  <div class="card-subtitle">${i.where || ''} ${i.paid > 0 ? '• £' + i.paid : ''}</div>
-                </div>
-                <span class="tag ${i.doing === 'Yes' ? 'status-doing' : ''}">${i.doing || 'Idea'}</span>
-              </div>
-              <div class="tags">
-                ${i.yarn && i.yarn !== '-' ? `<span class="tag">Need: ${i.yarn}</span>` : ''}
-                ${i.hook && i.hook !== '-' ? `<span class="tag">Hook: ${i.hook}</span>` : ''}
-                ${hasLink ? `<a href="${i.patternLink}" target="_blank" class="btn-action" style="padding:2px 8px; font-size:0.75rem;">🔗 Open Link</a>` : ''}
-              </div>
-              ${i.notes ? `<div class="card-notes"><b>Note:</b> ${i.notes}</div>` : ''}
-
-              <div class="assigned-yarn-container">
-                <div class="assigned-yarn-title">🧶 Assigned Yarn (${assignedSkeins.length})</div>
-                <div class="assigned-yarn-list">
-                  ${assignedSkeins.length > 0 
-                    ? assignedSkeins.map(s => `
-                        <div class="assigned-yarn-chip">
-                          <b>${s.name}</b> (${s.colour || ''} ${s.weight || ''}${s.isScrap ? ' • scrap' : ''})
-                        </div>
-                      `).join('')
-                    : '<span style="font-size:0.8rem; color:var(--text-muted); font-style:italic;">None assigned yet</span>'
-                  }
-                </div>
-              </div>
-
-              ${hasPdf ? `
-                <div class="pdf-attachment-bar">
-                  <span class="pdf-name-text">📄 ${pdfMeta.name}</span>
-                  <div style="display:flex; gap:6px;">
-                    <button class="btn-action" style="padding:4px 10px; font-size:0.75rem;" onclick="openProjectPdf('${encName}')">View File</button>
-                    <button class="delete-btn" style="padding:2px 6px; font-size:0.85rem;" onclick="removeProjectPdf('${encName}')">✕</button>
-                  </div>
-                </div>
-              ` : ''}
-
-              ${hasPdf ? `
-                <div class="row-counter-card">
-                  <div class="row-counter-info">
-                    <span class="row-counter-label">Row Counter</span>
-                    <span class="row-counter-num">Row ${rowCount || 0}</span>
-                  </div>
-                  <div class="row-counter-controls">
-                    <button class="step-btn" onclick="adjustProjectRow('${encName}', -1)">–</button>
-                    <button class="step-btn plus" onclick="adjustProjectRow('${encName}', 1)">+</button>
-                    <button class="delete-btn" style="font-size:0.75rem; padding:4px;" onclick="resetProjectRow('${encName}')">Reset</button>
-                  </div>
-                </div>
-              ` : ''}
-
-              <div class="card-actions">
-                <button class="btn-action" onclick="openEditIdea(${i.rowIndex})">✏️ Edit Idea</button>
-                <button class="btn-action" onclick="attachPdfToProject('${encName}')">📄 ${hasPdf ? 'Replace PDF' : 'Attach PDF / Pattern'}</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        document.getElementById('notes-list').innerHTML = roughNotes.map((n, idx) => `
-          <div class="rough-note-item">
-            <span>• ${typeof n === 'object' ? n.text : n}</span>
-            <button class="delete-btn" onclick="deleteQuickNote(${idx})">✕</button>
-          </div>
-        `).join('');
+    function applyGaugePreset() {
+      const p = GAUGE_PRESETS[document.getElementById('gauge-preset').value];
+      if (p) {
+        document.getElementById('gauge-sts-10').value = p.sts;
+        document.getElementById('gauge-rows-10').value = p.rows;
+        calcGauge();
       }
     }
 
-    // Edit Planner Handlers
-    function openEditPlanner(rowIndex) {
-      const p = planner.find(item => item.rowIndex === rowIndex);
-      if (!p) return;
-      document.getElementById('edit-p-row').value = p.rowIndex;
-      document.getElementById('edit-p-name').value = p.name || '';
-      document.getElementById('edit-p-pattern').value = p.pattern || '';
-      document.getElementById('edit-p-status').value = p.status || 'Ready to go';
-      document.getElementById('edit-p-yarn').value = p.yarn || '';
-      document.getElementById('edit-p-hook').value = p.hook || '';
-      document.getElementById('edit-p-notes').value = p.notes || '';
-      openModal('edit-planner-modal');
+    function calcGauge() {
+      const cm = parseFloat(document.getElementById('gauge-cm').value) || 0;
+      const sts10 = parseFloat(document.getElementById('gauge-sts-10').value) || 22;
+      const rows10 = parseFloat(document.getElementById('gauge-rows-10').value) || 28;
+      document.getElementById('res-sts').innerText = Math.round((cm / 10) * sts10);
+      document.getElementById('res-rows').innerText = Math.round((cm / 10) * rows10);
     }
 
-    function saveEditedPlanner() {
-      const rowIndex = Number(document.getElementById('edit-p-row').value);
+    // --- Modals & CRUD ---
+    function openProjectModal(rowIndex = null) {
+      const p = rowIndex ? planner.find(x => x.rowIndex === rowIndex) : null;
+      document.getElementById('proj-modal-title').innerText = p ? 'Edit Project' : 'New Project';
+      document.getElementById('pm-row').value = p ? p.rowIndex : '';
+      document.getElementById('pm-name').value = p ? p.name : '';
+      document.getElementById('pm-status').value = p ? p.status : 'In progress';
+      document.getElementById('pm-hook').value = p ? p.hook : '';
+      document.getElementById('pm-pattern').value = p ? p.pattern : '';
+      document.getElementById('pm-total-rows').value = p ? (rowGoals[p.name] || '') : '';
+      document.getElementById('pm-yarn').value = p ? p.yarn : '';
+      document.getElementById('pm-notes').value = p ? p.notes : '';
+      document.getElementById('pm-delete-btn').style.display = p ? 'block' : 'none';
+      openModal('project-modal');
+    }
+
+    function saveProjectModal() {
+      const rowIndex = document.getElementById('pm-row').value;
+      const name = document.getElementById('pm-name').value.trim();
+      if (!name) return alert('Enter a project name');
+
       const item = {
-        name: document.getElementById('edit-p-name').value.trim(),
-        pattern: document.getElementById('edit-p-pattern').value.trim(),
-        status: document.getElementById('edit-p-status').value.trim() || 'Ready to go',
-        yarn: document.getElementById('edit-p-yarn').value.trim(),
-        hook: document.getElementById('edit-p-hook').value.trim(),
-        notes: document.getElementById('edit-p-notes').value.trim()
+        name,
+        status: document.getElementById('pm-status').value,
+        hook: document.getElementById('pm-hook').value.trim(),
+        pattern: document.getElementById('pm-pattern').value.trim(),
+        yarn: document.getElementById('pm-yarn').value.trim(),
+        notes: document.getElementById('pm-notes').value.trim()
       };
-      const target = planner.find(p => p.rowIndex === rowIndex);
-      if (target) Object.assign(target, item);
-      localStorage.setItem('planner_data', JSON.stringify(planner));
-      render();
-      closeModal('edit-planner-modal');
-      postAction({ action: 'UPDATE_PLANNER_ROW', rowIndex, item });
+
+      const totalRows = parseInt(document.getElementById('pm-total-rows').value);
+      if (totalRows > 0) rowGoals[name] = totalRows;
+      else delete rowGoals[name];
+      localStorage.setItem('row_goals_data', JSON.stringify(rowGoals));
+
+      if (rowIndex) {
+        const target = planner.find(x => x.rowIndex === Number(rowIndex));
+        if (target) Object.assign(target, item);
+        localStorage.setItem('planner_data', JSON.stringify(planner));
+        closeModal('project-modal');
+        render();
+        postAction({ action: 'UPDATE_PLANNER_ROW', rowIndex: Number(rowIndex), item });
+      } else {
+        planner.unshift({ ...item, rowIndex: planner.length + 2 });
+        localStorage.setItem('planner_data', JSON.stringify(planner));
+        closeModal('project-modal');
+        render();
+        postAction({ action: 'ADD_PLANNER', item });
+      }
     }
 
-    function deletePlannerItem() {
-      if (!confirm("Are you sure you want to delete this project?")) return;
-      const rowIndex = Number(document.getElementById('edit-p-row').value);
+    function deleteProjectModal() {
+      const rowIndex = Number(document.getElementById('pm-row').value);
+      if (!rowIndex || !confirm('Delete this project?')) return;
       planner = planner.filter(p => p.rowIndex !== rowIndex);
       localStorage.setItem('planner_data', JSON.stringify(planner));
+      closeModal('project-modal');
       render();
-      closeModal('edit-planner-modal');
       postAction({ action: 'DELETE_ROW', rowIndex });
     }
 
-    // Edit Idea Handlers
-    function openEditIdea(rowIndex) {
-      const i = ideas.find(item => item.rowIndex === rowIndex);
-      if (!i) return;
-      document.getElementById('edit-i-row').value = i.rowIndex;
-      document.getElementById('edit-i-name').value = i.name || '';
-      document.getElementById('edit-i-link').value = i.patternLink || '';
-      document.getElementById('edit-i-where').value = i.where || '';
-      document.getElementById('edit-i-paid').value = i.paid || '';
-      document.getElementById('edit-i-yarn').value = i.yarn || '';
-      document.getElementById('edit-i-hook').value = i.hook || '';
-      document.getElementById('edit-i-doing').value = i.doing || 'Not started';
-      document.getElementById('edit-i-notes').value = i.notes || '';
-      openModal('edit-idea-modal');
+    function openYarnModal(rowIndex = null) {
+      const y = rowIndex ? stash.find(x => x.rowIndex === rowIndex) : null;
+      document.getElementById('yarn-modal-title').innerText = y ? 'Edit Yarn' : 'Add Yarn';
+      document.getElementById('ym-row').value = y ? y.rowIndex : '';
+      document.getElementById('ym-name').value = y ? y.name : '';
+      document.getElementById('ym-weight').value = y ? y.weight : 'DK';
+      document.getElementById('ym-hook').value = y ? y.hook : '';
+      document.getElementById('ym-colour').value = y ? y.colour : '';
+      document.getElementById('ym-shade').value = y ? y.shade : '';
+      document.getElementById('ym-notes').value = y ? (y.notes || '') : '';
+      document.getElementById('ym-scrap').checked = y ? Boolean(y.isScrap) : false;
+      document.getElementById('ym-tag').checked = y ? Boolean(y.hasTag) : true;
+      document.getElementById('ym-used').checked = y ? Boolean(y.isUsed) : false;
+      openModal('yarn-modal');
     }
 
-    function saveEditedIdea() {
-      const rowIndex = Number(document.getElementById('edit-i-row').value);
-      const item = {
-        name: document.getElementById('edit-i-name').value.trim(),
-        patternLink: document.getElementById('edit-i-link').value.trim(),
-        where: document.getElementById('edit-i-where').value.trim(),
-        paid: document.getElementById('edit-i-paid').value.trim(),
-        yarn: document.getElementById('edit-i-yarn').value.trim(),
-        hook: document.getElementById('edit-i-hook').value.trim(),
-        doing: document.getElementById('edit-i-doing').value.trim() || 'Not started',
-        notes: document.getElementById('edit-i-notes').value.trim()
-      };
-      const target = ideas.find(i => i.rowIndex === rowIndex);
-      if (target) Object.assign(target, item);
-      localStorage.setItem('ideas_data', JSON.stringify(ideas));
-      render();
-      closeModal('edit-idea-modal');
-      postAction({ action: 'UPDATE_IDEA_ROW', rowIndex, item });
-    }
+    function saveYarnModal() {
+      const rowIndex = document.getElementById('ym-row').value;
+      const name = document.getElementById('ym-name').value.trim();
+      if (!name) return alert('Enter a yarn name');
 
-    function deleteIdeaItem() {
-      if (!confirm("Are you sure you want to delete this idea?")) return;
-      const rowIndex = Number(document.getElementById('edit-i-row').value);
-      ideas = ideas.filter(i => i.rowIndex !== rowIndex);
-      localStorage.setItem('ideas_data', JSON.stringify(ideas));
-      render();
-      closeModal('edit-idea-modal');
-      postAction({ action: 'DELETE_ROW', rowIndex });
-    }
-
-    function deleteYarn(rowIndex) {
-      if (!confirm("Remove this yarn from stock?")) return;
-      stash = stash.filter(i => i.rowIndex !== rowIndex);
-      localStorage.setItem('stash_data', JSON.stringify(stash));
-      render();
-      postAction({ action: 'DELETE_YARN', rowIndex });
-    }
-
-    function saveNewYarn() {
-      const name = document.getElementById('new-name').value.trim();
-      if (!name) return alert('Please enter a name');
       const yarn = {
         name,
-        weight: document.getElementById('new-weight').value,
-        colour: document.getElementById('new-colour').value.trim() || 'Assorted',
-        shade: document.getElementById('new-shade').value.trim(),
-        hook: document.getElementById('new-hook').value.trim(),
-        grams: document.getElementById('new-grams').value.trim(),
-        meters: document.getElementById('new-meters').value.trim(),
-        isScrap: document.getElementById('new-is-scrap').checked,
-        hasTag: document.getElementById('new-has-tag').checked,
-        project: document.getElementById('new-project').value.trim()
+        weight: document.getElementById('ym-weight').value,
+        hook: document.getElementById('ym-hook').value.trim(),
+        colour: document.getElementById('ym-colour').value.trim() || 'Assorted',
+        shade: document.getElementById('ym-shade').value.trim(),
+        notes: document.getElementById('ym-notes').value.trim(),
+        isScrap: document.getElementById('ym-scrap').checked,
+        hasTag: document.getElementById('ym-tag').checked,
+        isUsed: document.getElementById('ym-used').checked
       };
-      stash.push({ ...yarn, rowIndex: stash.length + 2 });
-      localStorage.setItem('stash_data', JSON.stringify(stash));
-      render();
-      closeModal('add-yarn-modal');
-      postAction({ action: 'ADD_YARN', yarn });
+
+      if (rowIndex) {
+        const target = stash.find(x => x.rowIndex === Number(rowIndex));
+        if (target) Object.assign(target, yarn);
+        localStorage.setItem('stash_data', JSON.stringify(stash));
+        closeModal('yarn-modal');
+        render();
+        postAction({ action: 'UPDATE_YARN', rowIndex: Number(rowIndex), yarn });
+      } else {
+        stash.push({ ...yarn, rowIndex: stash.length + 2, project: '' });
+        localStorage.setItem('stash_data', JSON.stringify(stash));
+        closeModal('yarn-modal');
+        render();
+        postAction({ action: 'ADD_YARN', yarn });
+      }
     }
 
-    function saveNewIdea() {
-      const name = document.getElementById('idea-name').value.trim();
-      if (!name) return alert('Please enter a project idea name');
-      const idea = {
-        name,
-        patternLink: document.getElementById('idea-link').value.trim(),
-        where: document.getElementById('idea-where').value.trim(),
-        paid: document.getElementById('idea-paid').value.trim(),
-        yarn: document.getElementById('idea-yarn').value.trim(),
-        hook: document.getElementById('idea-hook').value.trim(),
-        doing: document.getElementById('idea-doing').value.trim() || 'Not started',
-        notes: document.getElementById('idea-notes').value.trim(),
-        rowIndex: ideas.length + 20
-      };
-      ideas.unshift(idea);
-      localStorage.setItem('ideas_data', JSON.stringify(ideas));
+    function openAssignModal(rowIndex) {
+      assigningRowIndex = rowIndex;
+      const names = Array.from(new Set(planner.map(p => p.name))).sort();
+      document.getElementById('assign-list').innerHTML = names.map(n => `
+        <div class="picker-row" onclick="assignSkeinTo('${n.replace(/'/g, "\\'")}')">
+          <span>🧵 ${n}</span><span>Select →</span>
+        </div>
+      `).join('');
+      openModal('assign-modal');
+    }
+
+    function assignSkeinTo(projectName) {
+      const item = stash.find(s => s.rowIndex === assigningRowIndex);
+      if (item) {
+        item.project = projectName;
+        localStorage.setItem('stash_data', JSON.stringify(stash));
+      }
+      closeModal('assign-modal');
       render();
-      closeModal('add-idea-modal');
-      postAction({ action: 'ADD_IDEA', idea });
+      postAction({ action: 'UPDATE_PROJECT', rowIndex: assigningRowIndex, project: projectName });
     }
 
     function saveQuickNote() {
-      const input = document.getElementById('quick-note-input');
-      const note = input.value.trim();
-      if (!note) return;
-      roughNotes.push(note);
+      const inp = document.getElementById('quick-note-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      roughNotes.push(txt);
       localStorage.setItem('notes_data', JSON.stringify(roughNotes));
-      input.value = '';
+      inp.value = '';
       render();
-      postAction({ action: 'ADD_NOTE', note });
+      postAction({ action: 'ADD_NOTE', note: txt });
     }
 
     function deleteQuickNote(idx) {
-      const noteObj = roughNotes[idx];
+      const item = roughNotes[idx];
       roughNotes.splice(idx, 1);
       localStorage.setItem('notes_data', JSON.stringify(roughNotes));
       render();
-      if (typeof noteObj === 'object' && noteObj.rowIndex) {
-        postAction({ action: 'DELETE_ROW', rowIndex: noteObj.rowIndex });
+      if (typeof item === 'object' && item.rowIndex) {
+        postAction({ action: 'DELETE_ROW', rowIndex: item.rowIndex });
       }
+    }
+
+    function updateGlanceStats() {
+      const inStock = stash.filter(s => !s.isUsed);
+      const assigned = inStock.filter(s => s.project && s.project.trim() !== "");
+      const used = stash.filter(s => s.isUsed);
+      const activeProj = planner.filter(p => (p.status || '').toLowerCase() !== 'complete');
+
+      document.getElementById('gl-stock').innerText = inStock.length;
+      document.getElementById('gl-assigned').innerText = assigned.length;
+      document.getElementById('gl-used').innerText = used.length;
+      document.getElementById('gl-active').innerText = activeProj.length;
     }
 
     function openModal(id) { document.getElementById(id).classList.add('active'); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-    document.getElementById('search-bar').addEventListener('input', render);
+    function render() {
+      updateGlanceStats();
+      if (activeTab === 'projects') renderProjects();
+      else if (activeTab === 'stash') renderStash();
+      else if (activeTab === 'patterns') renderPatterns();
+      else if (activeTab === 'grid') renderGrid();
+    }
+
     fetchFromSheet();
   </script>
 </body>
