@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- Pinch-zoom allowed so charts and patterns can be zoomed on a phone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Yarn Tracker</title>
   <meta name="theme-color" content="#c96459" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,14 +11,16 @@
   <style>
     :root {
       --primary: #c96459;
+      --primary-dark: #b5514a;
       --primary-light: #fbeee9;
       --accent: #5b8266;
+      --accent-dark: #3d5f47;
       --accent-light: #e8f0eb;
       --bg: #f8f6f2;
       --card-bg: #ffffff;
-      --surface-alt: #f4efe8;
+      --soft: #faf7f2;
       --text: #2c2724;
-      --text-muted: #736b63;
+      --text-muted: #6b625a;
       --border: #eadfce;
       --radius: 16px;
       --shadow: 0 2px 12px rgba(44, 39, 36, 0.04);
@@ -30,800 +33,477 @@
       color: var(--text);
       min-height: 100vh;
     }
+    button, input, select, textarea { font-family: inherit; }
+    .ico { width: 18px; height: 18px; flex: none; }
 
     /* App Layout Shell */
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-    }
+    .app-shell { display: flex; min-height: 100vh; align-items: flex-start; }
 
-    /* Desktop Sidebar */
+    /* Desktop Sidebar: scrolls with the page */
     .sidebar {
       display: none;
-      width: 245px;
-      background: var(--card-bg);
-      border-right: 1px solid var(--border);
+      width: 240px;
+      flex: none;
       padding: 24px 16px;
       flex-direction: column;
-      justify-content: space-between;
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 30;
+      gap: 20px;
     }
-
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0 8px 20px;
-    }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--primary-light);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-    }
-    .brand-title { font-size: 1.05rem; font-weight: 800; color: var(--text); line-height: 1.1; }
-    .brand-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; cursor: pointer; }
+    .brand-box { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+    .brand-title { font-size: 1.1rem; font-weight: 800; color: var(--text); line-height: 1.1; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; cursor: pointer; font-weight: 600; }
 
     .nav-list { display: flex; flex-direction: column; gap: 4px; }
     .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: none;
-      border: none;
-      cursor: pointer;
-      text-align: left;
-      transition: 0.15s;
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 12px; min-height: 44px;
+      border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+      color: #4f4842; background: none; border: none; cursor: pointer; text-align: left;
     }
-    .nav-item:hover { background: var(--bg); color: var(--text); }
-    .nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+    .nav-item:hover { background: #f1ece5; }
+    .nav-item.active { background: #fbe1db; color: #97372c; font-weight: 700; }
 
-    .glance-box {
-      background: #faf8f5;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .glance-title {
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-    .glance-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      margin-bottom: 6px;
-      color: var(--text-muted);
-    }
+    .glance-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .glance-title { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 10px; }
+    .glance-row { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 6px; }
     .glance-row:last-child { margin-bottom: 0; }
-    .glance-val { font-weight: 700; color: var(--text); }
+    .glance-val { font-weight: 700; }
+    .side-link { background: none; border: none; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; text-align: left; padding: 6px 8px; cursor: pointer; text-decoration: underline; }
 
-    /* Main Content Area */
-    .main-wrap {
-      flex: 1;
-      padding: 16px 16px 96px;
-      width: 100%;
-    }
+    /* Main Content Area: full width on desktop */
+    .main-wrap { flex: 1; min-width: 0; padding: 16px 16px 104px; width: 100%; }
 
     @media (min-width: 900px) {
       .sidebar { display: flex; }
       .mobile-header, .bottom-nav { display: none !important; }
-      .main-wrap {
-        margin-left: 245px;
-        padding: 28px 32px 48px;
-        max-width: 1320px;
-      }
+      .main-wrap { padding: 24px 28px 56px; }
     }
 
     /* Mobile Top Header */
     .mobile-header {
-      background: var(--card-bg);
-      padding: 12px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 25;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: var(--card-bg); padding: 12px 16px; position: sticky; top: 0; z-index: 25;
+      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .sync-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 12px;
-      background: #eee;
-      color: #666;
-      cursor: pointer;
-    }
-    .sync-pill.synced { background: var(--accent-light); color: var(--accent); }
-    .sync-pill.syncing { background: #fff3cd; color: #856404; }
+    .sync-pill { font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: 12px; background: #eee; color: #555; cursor: pointer; border: none; }
+    .sync-pill.synced { background: var(--accent-light); color: var(--accent-dark); }
+    .sync-pill.syncing { background: #fff3cd; color: #6e5203; }
+    .sync-pill.error { background: #fde2de; color: #97372c; }
 
-    /* Top Page Bar */
-    .page-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .page-title { font-size: 1.55rem; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
-    .page-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      justify-content: flex-end;
-    }
+    /* Page header */
+    .page-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .page-title { font-size: 1.75rem; font-weight: 800; color: var(--text); letter-spacing: -0.6px; }
+    .page-sub { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+    .page-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; }
     .input-ctrl, .select-ctrl {
-      padding: 9px 13px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-family: inherit;
-      background: var(--card-bg);
-      color: var(--text);
-      outline: none;
+      padding: 10px 13px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem;
+      background: var(--card-bg); color: var(--text); outline: none;
     }
-    .input-ctrl:focus { border-color: var(--primary); }
+    .input-ctrl:focus, .select-ctrl:focus { border-color: var(--primary); }
     .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+      background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
     }
+    .btn-dark { background: var(--text); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
     .btn-secondary {
-      background: var(--card-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      text-decoration: none;
+      background: var(--card-bg); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; min-height: 38px;
+      border-radius: 9px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
     }
-    .btn-secondary:hover { background: #faf8f5; }
+    .btn-secondary:hover { background: var(--soft); }
+    .btn-text { background: none; border: none; color: #a64a3f; font-weight: 600; font-size: 0.85rem; cursor: pointer; padding: 6px; }
 
-    /* Featured Hero Project Card */
+    /* Featured Project */
     .featured-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow);
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 22px;
+      box-shadow: 0 6px 24px rgba(44, 39, 36, 0.06); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
     }
-    @media (min-width: 820px) {
-      .featured-card {
-        grid-template-columns: 1.35fr 1fr;
-        padding: 24px;
-      }
-    }
-    .featured-kicker {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .featured-title { font-size: 1.65rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
-    .featured-meta { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; }
+    @media (min-width: 820px) { .featured-card { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); padding: 24px; } }
+    .featured-kicker { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #a64a3f; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .featured-title { font-size: 2rem; font-weight: 800; letter-spacing: -0.8px; line-height: 1.1; margin-bottom: 6px; }
+    @media (max-width: 600px) { .featured-title { font-size: 1.6rem; } }
+    .featured-meta { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; margin-bottom: 14px; }
+    .label-caps { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 6px; }
     .featured-notes-box {
-      background: #faf8f5;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-size: 0.98rem;
-      line-height: 1.55;
-      color: var(--text);
-      white-space: pre-wrap;
-      margin-bottom: 14px;
+      background: var(--soft); border: 1px solid #f0e7da; border-radius: 14px; padding: 16px 18px;
+      font-size: 1.125rem; line-height: 1.6; white-space: pre-wrap; margin-bottom: 14px;
     }
-    .featured-counter-panel {
-      background: #faf6f0;
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .counter-big-num { font-size: 2.7rem; font-weight: 800; color: var(--primary); line-height: 1; }
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #e9dfd3;
-      border-radius: 6px;
-      overflow: hidden;
-      margin: 12px 0 16px;
-    }
+    .featured-counter-panel { background: #fbf4f1; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .counter-big-num { font-size: 3.6rem; font-weight: 800; color: var(--primary-dark); line-height: 1; }
+    .progress-track { width: 100%; height: 10px; background: #f1dcd6; border-radius: 6px; overflow: hidden; margin: 12px 0 4px; }
     .progress-fill { height: 100%; background: var(--primary); border-radius: 6px; transition: width 0.2s; }
     .counter-btn-row { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-bottom: 12px; }
-    .counter-btn-minus {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      height: 48px;
-      font-size: 1.4rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .counter-btn-plus {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      height: 48px;
-      font-size: 1.4rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .counter-btn-minus { background: #fff; border: 1px solid var(--border); border-radius: 14px; height: 56px; font-size: 1.6rem; font-weight: 700; cursor: pointer; color: var(--text); }
+    .counter-btn-plus { background: var(--primary); color: #fff; border: none; border-radius: 14px; height: 56px; font-size: 1.6rem; font-weight: 700; cursor: pointer; }
 
-    /* Status Filter Chips */
-    .chip-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 14px;
-      scrollbar-width: none;
-    }
-    .chip-bar::-webkit-scrollbar { display: none; }
+    /* Chips */
+    .chip-bar { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 14px; }
+    .chip-bar.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .chip-bar.scroll::-webkit-scrollbar { display: none; }
+    @media (min-width: 900px) { .chip-bar.scroll { flex-wrap: wrap; } }
     .filter-chip {
-      padding: 7px 14px;
-      border-radius: 20px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      padding: 9px 14px; min-height: 40px; border-radius: 20px; background: var(--card-bg); border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 600; color: #4f4842; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .filter-chip.active { background: #2c2724; color: #fff; border-color: #2c2724; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .filter-chip.active { background: var(--text); color: #fff; border-color: var(--text); font-weight: 700; }
+    .filter-chip .n { opacity: 0.75; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .chip-divider { width: 1px; height: 28px; background: var(--border); align-self: center; }
 
-    /* Status Badge Colors */
-    .status-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 12px;
-      display: inline-block;
+    /* Status colours */
+    .status-pill { font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; display: inline-block; }
+    .status-select {
+      appearance: none; -webkit-appearance: none; border: none; border-radius: 14px; padding: 6px 26px 6px 12px;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23000' stroke-opacity='.45' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
     }
-    .st-progress { background: #fbeee9; color: #b84335; }
-    .st-ready { background: #e6f0fa; color: #2b6cb0; }
-    .st-needyarn { background: #fef5e7; color: #b7791f; }
-    .st-notstarted { background: #f0eee9; color: #635b53; }
-    .st-paused { background: #f3e8ff; color: #6b46c1; }
-    .st-complete { background: #e8f5e9; color: #2f855a; }
+    .st-progress { background-color: #fbe1db; color: #97372c; }
+    .st-ready { background-color: #dce8f6; color: #1f4d85; }
+    .st-needyarn { background-color: #f8ecce; color: #6b4a00; }
+    .st-notstarted { background-color: #ebe7e2; color: #4f4842; }
+    .st-paused { background-color: #ebe2f1; color: #573b6e; }
+    .st-complete { background-color: #dbebdf; color: #2b5b38; }
+    .st-free { background-color: #dce8f6; color: #1f4d85; }
 
-    /* Projects + Quick Notes Split Grid */
-    .projects-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (min-width: 1100px) {
-      .projects-layout {
-        grid-template-columns: 1fr 290px;
-      }
-    }
+    /* Projects + Quick Notes */
+    .projects-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+    @media (min-width: 1100px) { .projects-layout { grid-template-columns: minmax(0, 1fr) 290px; } }
 
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-      gap: 14px;
-    }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 
     .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: opacity 0.2s;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
     }
-    .card.used-up {
-      opacity: 0.58;
-      background: #f4f2ee;
-    }
-    .card.used-up .card-title { text-decoration: line-through; color: var(--text-muted); }
-
+    .card.used-up { background: #f3f1ee; opacity: 0.62; filter: grayscale(0.85); box-shadow: none; }
+    .card.pending { outline: 2px dashed #e0cdb6; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
-    .card-title { font-size: 1.02rem; font-weight: 700; color: var(--text); }
+    .card-title { font-size: 1.04rem; font-weight: 700; color: var(--text); line-height: 1.25; }
     .card-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
 
     .star-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: #8d837a;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .star-btn.starred { background: #fef5e7; color: #d69e2e; border-color: #f6e05e; }
+    .star-btn.starred { background: #fef5e7; color: #b7791f; border-color: #f0d58a; }
 
-    .note-box {
-      background: #faf8f5;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      color: var(--text);
-      margin: 8px 0;
-    }
-    .yarn-chip {
-      display: inline-block;
-      background: var(--accent-light);
-      color: var(--accent);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 8px;
-      margin: 2px 4px 2px 0;
-    }
-    .tag-pill {
-      display: inline-block;
-      background: #f0ebe4;
-      color: #63574c;
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 7px;
-      margin: 2px 4px 2px 0;
-    }
+    .note-box { background: var(--soft); border-radius: 10px; padding: 9px 11px; font-size: 0.86rem; line-height: 1.5; margin: 8px 0; white-space: pre-wrap; }
+    .yarn-chip { display: inline-block; background: var(--accent-light); color: var(--accent-dark); font-size: 0.75rem; font-weight: 700; padding: 4px 9px; border-radius: 8px; margin: 2px 4px 2px 0; }
+    .tag-pill { display: inline-block; background: #f0ebe4; color: #584d43; font-size: 0.75rem; font-weight: 600; padding: 3px 8px; border-radius: 7px; margin: 2px 4px 2px 0; }
 
     .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid #f2ece3;
-      gap: 6px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px;
+      border-top: 1px dashed var(--border); gap: 6px; flex-wrap: wrap;
     }
     .mini-counter { display: flex; align-items: center; gap: 6px; }
-    .mini-step {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .mini-step { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer; color: var(--text); }
     .mini-step.plus { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .round-step { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border); background: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer; color: var(--text); }
 
-    /* Quick Notes Panel */
-    .notes-panel {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-    .note-item {
-      background: #faf8f5;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .swatch { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid rgba(0,0,0,0.08); }
+    .qty-badge { font-size: 0.74rem; font-weight: 700; background: #fbe1db; color: #97372c; padding: 2px 8px; border-radius: 10px; margin-left: 4px; vertical-align: middle; }
 
-    /* Pattern Cover Image */
-    .pattern-cover {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: #f4efe8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-    }
+    /* Quick Notes */
+    .notes-panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .note-item { background: var(--soft); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.4; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-top: 8px; }
 
-    /* Grid Follower Canvas Container */
-    .grid-stage {
-      position: relative;
-      display: inline-block;
-      max-width: 100%;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #fff;
-    }
-    .grid-stage img {
-      display: block;
-      max-width: 100%;
-      max-height: 62vh;
-    }
-    .grid-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
+    /* Patterns */
+    .pattern-card { padding: 0; overflow: hidden; }
+    .pattern-cover { position: relative; height: 170px; background-size: cover; background-position: center; }
+    .pattern-cover .status-pill { position: absolute; left: 10px; top: 10px; }
+    .photo-btn { position: absolute; right: 10px; bottom: 10px; background: rgba(255,255,255,0.94); border-radius: 10px; padding: 7px 11px; font-size: 0.76rem; font-weight: 700; cursor: pointer; color: var(--text); }
+    .photo-btn input, .upload-drop input { display: none; }
+    .pattern-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .pattern-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; font-size: 0.8rem; }
+    .pattern-facts dt { color: var(--text-muted); font-weight: 600; }
+    .pattern-facts dd { margin: 0; font-weight: 700; }
+    .find-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; }
+    .find-bar span { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-right: 4px; }
+
+    /* Grid follower */
+    .split { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .upload-drop { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 12px; border: 1.5px dashed #d9c9b4; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; background: var(--soft); }
+    .grid-stage { position: relative; display: inline-block; max-width: 100%; border-radius: 8px; overflow: hidden; }
+    .grid-stage img { display: block; max-width: 100%; max-height: 75vh; }
+    .grid-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
+    .grid-overlay .band { flex: 1; }
+    .grid-overlay .band.done { background: rgba(255, 255, 255, 0.62); }
+    .grid-overlay .band.cur { background: rgba(201, 100, 89, 0.22); outline: 3px solid #c96459; outline-offset: -1px; position: relative; z-index: 1; }
+    .big-counter { background: #fbf4f1; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Calculators */
+    .result-tile { border-radius: 14px; padding: 16px; text-align: center; }
+    .result-tile b { display: block; font-size: 2.4rem; font-weight: 800; line-height: 1; }
+    .result-tile span { display: block; font-size: 0.8rem; font-weight: 700; margin-top: 6px; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
     /* Mobile Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      background: var(--card-bg);
-      border-top: 1px solid var(--border);
-      display: flex;
-      z-index: 40;
-    }
-    .bottom-nav-btn {
-      flex: 1;
-      border: none;
-      background: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      gap: 3px;
-      cursor: pointer;
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: var(--card-bg); border-top: 1px solid var(--border); display: flex; z-index: 40; padding-bottom: env(safe-area-inset-bottom); }
+    .bottom-nav-btn { flex: 1; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; color: var(--text-muted); gap: 3px; cursor: pointer; }
     .bottom-nav-btn.active { color: var(--primary); }
 
     /* Modals */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(44, 39, 36, 0.5);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(44, 39, 36, 0.5); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
     .modal.active { display: flex; }
-    .modal-box {
-      background: #fff;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      border-radius: 20px;
-      padding: 22px;
-      overflow-y: auto;
-    }
+    .modal-box { background: #fff; width: 100%; max-width: 500px; max-height: 90vh; border-radius: 20px; padding: 22px; overflow-y: auto; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
-    .form-group input, .form-group select, .form-group textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-family: inherit;
-    }
-    .picker-row {
-      padding: 11px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.92rem; color: var(--text); background: #fff; }
+    .form-row { display: flex; gap: 10px; }
+    .form-row > * { flex: 1; min-width: 0; }
+    .picker-row { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
     .picker-row:hover { background: var(--primary-light); }
+    .modal-link { width: 100%; background: none; border: none; margin-top: 8px; cursor: pointer; font-size: 0.9rem; padding: 6px; }
+
+    /* Toast */
+    .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: 90vw; text-align: center; }
+    .toast.show { opacity: 1; }
+    @media (min-width: 900px) { .toast { bottom: 24px; } }
+    .empty { padding: 24px; text-align: center; color: var(--text-muted); background: #fff; border: 1px dashed var(--border); border-radius: 16px; font-size: 0.9rem; }
   </style>
 </head>
 <body>
 
+  <!-- SVG icon set (line icons) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-projects" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-stash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4 10c5 2 11 2 16 0M5 15c5 2 10 2 14 0"/></symbol>
+    <symbol id="i-patterns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-yarn" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="12"/><path d="M6 12c6 2 14 2 20 0M5 18c7 3 15 3 22 0M11 5c-2 7-2 15 2 22M20 5c3 8 3 15-1 22"/></symbol>
+  </svg>
+
   <!-- Mobile Header -->
   <div class="mobile-header">
-    <div style="display:flex; align-items:center; gap:8px;">
-      <span style="font-size:1.2rem;">🧶</span>
-      <span style="font-weight:800; font-size:1.05rem;">Yarn Tracker</span>
+    <div style="display:flex; align-items:center; gap:8px; color:var(--primary);">
+      <svg width="24" height="24"><use href="#i-yarn"/></svg>
+      <span style="font-weight:800; font-size:1.05rem; color:var(--text);">Yarn Tracker</span>
     </div>
-    <span id="mobile-sync" class="sync-pill" onclick="fetchFromSheet()">🔄 Syncing...</span>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button class="sync-pill" onclick="openModal('backup-modal')">Backup</button>
+      <button id="mobile-sync" class="sync-pill" onclick="fetchFromSheet(true)">Syncing…</button>
+    </div>
   </div>
 
   <div class="app-shell">
     <!-- Desktop Sidebar -->
     <aside class="sidebar">
-      <div>
-        <div class="brand-box">
-          <div class="brand-icon">🧶</div>
-          <div>
-            <div class="brand-title">Yarn Tracker</div>
-            <div class="brand-sub" id="desktop-sync" onclick="fetchFromSheet()">Syncing sheet...</div>
-          </div>
+      <div class="brand-box">
+        <svg width="30" height="30" style="color:var(--primary)"><use href="#i-yarn"/></svg>
+        <div>
+          <div class="brand-title">Yarn Tracker</div>
+          <div class="brand-sub" id="desktop-sync" onclick="fetchFromSheet(true)" title="Click to sync now">Syncing sheet…</div>
         </div>
-
-        <nav class="nav-list">
-          <button class="nav-item active" data-tab="projects" onclick="switchTab('projects')">📋 Projects</button>
-          <button class="nav-item" data-tab="stash" onclick="switchTab('stash')">🧶 Yarn stash</button>
-          <button class="nav-item" data-tab="patterns" onclick="switchTab('patterns')">🖼️ Patterns</button>
-          <button class="nav-item" data-tab="grid" onclick="switchTab('grid')">⊞ Grid follower</button>
-          <button class="nav-item" data-tab="calculators" onclick="switchTab('calculators')">🧮 Calculators</button>
-        </nav>
       </div>
 
+      <nav class="nav-list" aria-label="Sections">
+        <button class="nav-item active" data-tab="projects" onclick="switchTab('projects')"><svg class="ico"><use href="#i-projects"/></svg>Projects</button>
+        <button class="nav-item" data-tab="stash" onclick="switchTab('stash')"><svg class="ico"><use href="#i-stash"/></svg>Yarn stash</button>
+        <button class="nav-item" data-tab="patterns" onclick="switchTab('patterns')"><svg class="ico"><use href="#i-patterns"/></svg>Patterns</button>
+        <button class="nav-item" data-tab="grid" onclick="switchTab('grid')"><svg class="ico"><use href="#i-grid"/></svg>Grid follower</button>
+        <button class="nav-item" data-tab="calculators" onclick="switchTab('calculators')"><svg class="ico"><use href="#i-calc"/></svg>Calculators</button>
+      </nav>
+
       <div class="glance-box">
-        <div class="glance-title">Stash at a Glance</div>
+        <div class="glance-title">Stash at a glance</div>
         <div class="glance-row"><span>Skeins in stock</span><span class="glance-val" id="gl-stock">0</span></div>
         <div class="glance-row"><span>Assigned to projects</span><span class="glance-val" id="gl-assigned">0</span></div>
         <div class="glance-row"><span>Used up</span><span class="glance-val" id="gl-used">0</span></div>
         <div class="glance-row"><span>Active projects</span><span class="glance-val" id="gl-active">0</span></div>
       </div>
+      <button class="side-link" onclick="openModal('backup-modal')">Backup &amp; restore device data</button>
     </aside>
 
     <!-- Main Workspace -->
     <main class="main-wrap">
 
-      <!-- 1. PROJECTS VIEW (Default Startup Tab) -->
+      <!-- 1. PROJECTS -->
       <section id="view-projects">
         <div class="page-header">
           <h1 class="page-title">Projects</h1>
           <div class="page-controls">
-            <input type="text" id="proj-search" class="input-ctrl" placeholder="Search projects..." oninput="render()" />
-            <select id="proj-sort" class="select-ctrl" onchange="render()">
+            <input type="search" id="proj-search" class="input-ctrl" placeholder="Search projects…" oninput="render()" aria-label="Search projects" />
+            <select id="proj-sort" class="select-ctrl" onchange="render()" aria-label="Sort projects">
               <option value="status">Sort: By status</option>
               <option value="alpha">Sort: A – Z</option>
+              <option value="rows">Sort: Most rows done</option>
             </select>
             <button class="btn-primary" onclick="openProjectModal()">+ New project</button>
           </div>
         </div>
 
-        <!-- Featured Project Hero -->
         <div id="featured-project-container"></div>
+        <div class="chip-bar scroll" id="proj-status-chips" role="group" aria-label="Filter by status"></div>
 
-        <!-- Status Filter Chips -->
-        <div class="chip-bar" id="proj-status-chips"></div>
-
-        <!-- Split Grid: Project Cards + Quick Notes -->
         <div class="projects-layout">
-          <div class="cards-grid" id="projects-grid"></div>
+          <div>
+            <div class="cards-grid" id="projects-grid"></div>
+            <div id="projects-empty" class="empty" style="display:none;">No projects with this status.</div>
+          </div>
 
           <div class="notes-panel">
-            <div style="font-weight:800; font-size:0.95rem; margin-bottom:2px;">Quick notes & ideas</div>
-            <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px;">Rough ideas, reminders & wishlist</div>
-            <div style="display:flex; gap:6px;">
-              <input type="text" id="quick-note-input" class="input-ctrl" style="flex:1;" placeholder="Rough idea or reminder..." />
-              <button class="btn-primary" style="background:#2c2724; padding:9px 13px;" onclick="saveQuickNote()">Add</button>
-            </div>
+            <div style="font-weight:800; font-size:0.98rem; margin-bottom:2px;">Quick notes &amp; ideas</div>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">Rough ideas, reminders &amp; wishlist</div>
+            <form style="display:flex; gap:6px;" onsubmit="event.preventDefault(); saveQuickNote();">
+              <input type="text" id="quick-note-input" class="input-ctrl" style="flex:1; min-width:0;" placeholder="Rough idea or reminder…" aria-label="New note" />
+              <button class="btn-dark" type="submit">Add</button>
+            </form>
             <div id="notes-list"></div>
           </div>
         </div>
       </section>
 
-      <!-- 2. YARN STASH VIEW -->
+      <!-- 2. YARN STASH -->
       <section id="view-stash" style="display:none;">
         <div class="page-header">
           <h1 class="page-title">Yarn stash</h1>
           <div class="page-controls">
-            <input type="text" id="yarn-search" class="input-ctrl" placeholder="Search brand, colour, notes..." oninput="render()" />
+            <input type="search" id="yarn-search" class="input-ctrl" placeholder="Search brand, colour, notes…" oninput="render()" aria-label="Search yarn" />
             <button class="btn-primary" onclick="openYarnModal()">+ Add yarn</button>
           </div>
         </div>
-
-        <div class="chip-bar" id="yarn-filter-chips">
-          <button class="filter-chip active" onclick="setYarnFilter('all', this)">In stock</button>
-          <button class="filter-chip" onclick="setYarnFilter('available', this)">Unassigned</button>
-          <button class="filter-chip" onclick="setYarnFilter('assigned', this)">Assigned</button>
-          <button class="filter-chip" onclick="setYarnFilter('scrap', this)">Scraps</button>
-          <button class="filter-chip" onclick="setYarnFilter('used', this)">Used up (Archive)</button>
-          <button class="filter-chip" onclick="setYarnFilter('DK', this)">DK</button>
-          <button class="filter-chip" onclick="setYarnFilter('Chunky', this)">Chunky</button>
-        </div>
-
+        <div class="chip-bar scroll" id="yarn-filter-chips" role="group" aria-label="Filter yarn"></div>
         <div class="cards-grid" id="yarn-grid"></div>
+        <div id="yarn-empty" class="empty" style="display:none;">No yarn matches this filter.</div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:14px;">Used-up yarn stays in your stash list (greyed out, at the end) so you know what to buy again.</p>
       </section>
 
-      <!-- 3. PATTERNS VIEW -->
+      <!-- 3. PATTERNS -->
       <section id="view-patterns" style="display:none;">
         <div class="page-header">
           <h1 class="page-title">Patterns</h1>
           <div class="page-controls">
-            <input type="text" id="pat-search" class="input-ctrl" placeholder="Search patterns..." oninput="render()" />
+            <input type="search" id="pat-search" class="input-ctrl" placeholder="Search patterns…" oninput="render()" aria-label="Search patterns" />
             <button class="btn-primary" onclick="openPatternModal()">+ Add pattern</button>
           </div>
         </div>
 
-        <div class="chip-bar" id="pat-filter-chips">
-          <button class="filter-chip active" onclick="setPatternFilter('all', this)">All</button>
-          <button class="filter-chip" onclick="setPatternFilter('Purchased', this)">Purchased</button>
-          <button class="filter-chip" onclick="setPatternFilter('Wanted', this)">Wanted</button>
-          <button class="filter-chip" onclick="setPatternFilter('Crochet', this)">Crochet</button>
-          <button class="filter-chip" onclick="setPatternFilter('Tunisian', this)">Tunisian</button>
-          <button class="filter-chip" onclick="setPatternFilter('Knit', this)">Knit</button>
+        <div class="find-bar">
+          <span>Find new patterns</span>
+          <a class="btn-secondary" id="find-ravelry" target="_blank" rel="noopener"><svg class="ico" style="width:15px;height:15px"><use href="#i-search"/></svg>Ravelry</a>
+          <a class="btn-secondary" id="find-instagram" target="_blank" rel="noopener"><svg class="ico" style="width:15px;height:15px"><use href="#i-search"/></svg>Instagram</a>
+          <a class="btn-secondary" id="find-etsy" target="_blank" rel="noopener"><svg class="ico" style="width:15px;height:15px"><use href="#i-search"/></svg>Etsy</a>
         </div>
 
+        <div class="chip-bar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" id="pat-status-chips" role="group" aria-label="Filter by status"></div>
+          <div class="chip-divider"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" id="pat-craft-chips" role="group" aria-label="Filter by craft"></div>
+        </div>
+
+        <div id="ideas-import"></div>
         <div class="cards-grid" id="patterns-grid"></div>
+        <div id="patterns-empty" class="empty" style="display:none;">No patterns match these filters.</div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:14px;" id="patterns-storage-note"></p>
       </section>
 
-      <!-- 4. GRID DESIGN FOLLOWER VIEW -->
+      <!-- 4. GRID FOLLOWER -->
       <section id="view-grid" style="display:none;">
         <div class="page-header">
-          <h1 class="page-title">Grid design follower</h1>
-          <div class="page-controls">
-            <label class="btn-primary" style="cursor:pointer;">
-              📤 Upload grid image
-              <input type="file" accept="image/*" style="display:none;" onchange="handleGridUpload(event)" />
-            </label>
+          <div>
+            <h1 class="page-title">Grid design follower</h1>
+            <p class="page-sub">Upload a chart, set its rows and columns, then step through it one row at a time.</p>
           </div>
         </div>
 
-        <div class="card" style="margin-bottom:16px;">
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:12px; align-items:end;">
-            <div class="form-group" style="margin:0;">
-              <label>Total Rows</label>
-              <input type="number" id="grid-rows" value="20" min="1" onchange="saveGridSettings()" />
+        <div class="split">
+          <div class="panel" style="flex:1 1 280px; max-width:100%;">
+            <label class="upload-drop"><svg class="ico"><use href="#i-upload"/></svg><span id="grid-upload-label">Upload chart image</span>
+              <input type="file" accept="image/*" onchange="handleGridUpload(event)" />
+            </label>
+            <div class="two-col">
+              <div class="form-group" style="margin:0;"><label for="grid-rows">Rows</label><input type="number" id="grid-rows" value="20" min="1" max="400" onchange="saveGridSettings()" /></div>
+              <div class="form-group" style="margin:0;"><label for="grid-cols">Columns</label><input type="number" id="grid-cols" value="20" min="1" max="400" onchange="saveGridSettings()" /></div>
             </div>
             <div class="form-group" style="margin:0;">
-              <label>Total Columns (Stitches)</label>
-              <input type="number" id="grid-cols" value="20" min="1" onchange="saveGridSettings()" />
-            </div>
-            <div class="form-group" style="margin:0;">
-              <label>Direction</label>
+              <label for="grid-dir">Direction</label>
               <select id="grid-dir" onchange="saveGridSettings()">
-                <option value="bottom-up">Bottom to Top (Row 1 at bottom)</option>
-                <option value="top-down">Top to Bottom (Row 1 at top)</option>
+                <option value="bottom-up">Row 1 at the bottom</option>
+                <option value="top-down">Row 1 at the top</option>
               </select>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <button class="step-btn" style="width:44px; height:42px; border:1px solid var(--border); border-radius:10px; background:#fff; font-weight:800; cursor:pointer;" onclick="stepGridRow(-1)">–</button>
-              <div style="flex:1; text-align:center; font-weight:800; font-size:1.1rem; color:var(--primary);" id="grid-row-label">Row 1</div>
-              <button class="step-btn" style="width:44px; height:42px; border:none; border-radius:10px; background:var(--primary); color:#fff; font-weight:800; cursor:pointer;" onclick="stepGridRow(1)">+</button>
+            <div class="big-counter">
+              <div style="display:flex; align-items:baseline; gap:8px; justify-content:center;">
+                <span class="label-caps" style="margin:0; font-size:0.78rem;">Row</span>
+                <span class="counter-big-num" id="grid-row-num">1</span>
+                <span style="font-size:0.95rem; color:var(--text-muted); font-weight:600;">/ <span id="grid-row-total">20</span></span>
+              </div>
+              <div class="counter-btn-row" style="margin:0;">
+                <button class="counter-btn-minus" onclick="stepGridRow(-1)" aria-label="Previous row">−</button>
+                <button class="counter-btn-plus" onclick="stepGridRow(1)" aria-label="Next row">+</button>
+              </div>
+              <button class="btn-text" onclick="resetGridRow()">Reset to row 1</button>
             </div>
           </div>
-        </div>
-
-        <div id="grid-canvas-area" style="text-align:center;">
-          <div class="card" style="padding:40px 20px; color:var(--text-muted);">
-            Upload a tapestry chart, pixel grid, or colourwork image above to track your active row.
+          <div class="panel" style="flex:999 1 420px; align-items:center;" id="grid-canvas-area">
+            <div style="padding:40px 20px; color:var(--text-muted); text-align:center;">Upload a tapestry chart, pixel grid or colourwork image to track your active row.</div>
           </div>
         </div>
       </section>
 
-      <!-- 5. CALCULATORS VIEW (Scrap Length + Gauge) -->
+      <!-- 5. CALCULATORS -->
       <section id="view-calculators" style="display:none;">
-        <div class="page-header">
-          <h1 class="page-title">Calculators</h1>
-        </div>
+        <div class="page-header"><h1 class="page-title">Calculators</h1></div>
 
-        <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));">
-          <!-- Scrap Yardage Estimator -->
-          <div class="card">
+        <div class="split">
+          <!-- Gauge -->
+          <section class="panel" style="flex:1 1 380px; padding:20px;">
             <div>
-              <h2 style="font-size:1.1rem; margin-bottom:4px;">🧶 Scrap Yarn Length Estimator</h2>
-              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Weigh leftover yarn on kitchen scales (calibrated for Nm 2.4 acrylic).</p>
-              <div style="display:flex; gap:10px;">
-                <div class="form-group" style="flex:1;">
-                  <label>Weight</label>
-                  <select id="calc-weight" onchange="calcScrapLength()">
-                    <option value="fine">Fine / 4-ply</option>
-                    <option value="dk" selected>DK</option>
-                    <option value="aran">Aran</option>
-                    <option value="chunky">Chunky</option>
-                    <option value="super-chunky">Super Chunky</option>
-                  </select>
-                </div>
-                <div class="form-group" style="flex:1;">
-                  <label>Fiber</label>
-                  <select id="calc-fiber" onchange="calcScrapLength()">
-                    <option value="acrylic" selected>Acrylic (Nm 2.4)</option>
-                    <option value="wool">Wool / Blend</option>
-                    <option value="cotton">Cotton</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Scale Weight (grams)</label>
-                <input type="number" id="calc-grams" placeholder="e.g. 45" oninput="calcScrapLength()" />
-              </div>
+              <h2 style="font-size:1.15rem; margin-bottom:4px;">Gauge calculator</h2>
+              <p style="font-size:0.82rem; color:var(--text-muted);">Turn a size in cm into stitches and rows. Uses typical gauge for the yarn weight, or your own swatch.</p>
             </div>
-            <div style="background:#faf8f5; border-radius:12px; padding:14px; text-align:center; margin-top:8px;">
-              <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Estimated Length</div>
-              <div style="font-size:1.5rem; font-weight:800; color:var(--primary); margin-top:4px;">
-                <span id="res-meters">0</span>m <span style="font-size:0.9rem; color:var(--text-muted);">/ <span id="res-yards">0</span> yds</span>
-              </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" id="gauge-craft-chips" role="group" aria-label="Craft"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" id="gauge-weight-chips" role="group" aria-label="Yarn weight"></div>
+            <div class="two-col">
+              <div class="form-group" style="margin:0;"><label for="gauge-width">Width (cm)</label><input type="number" id="gauge-width" value="50" oninput="calcGauge()" /></div>
+              <div class="form-group" style="margin:0;"><label for="gauge-length">Length (cm)</label><input type="number" id="gauge-length" value="120" oninput="calcGauge()" /></div>
+              <div class="form-group" style="margin:0;"><label for="gauge-own-sts">My swatch: sts per 10cm</label><input type="number" id="gauge-own-sts" oninput="calcGauge()" /></div>
+              <div class="form-group" style="margin:0;"><label for="gauge-own-rows">My swatch: rows per 10cm</label><input type="number" id="gauge-own-rows" oninput="calcGauge()" /></div>
             </div>
-          </div>
+            <div class="two-col">
+              <div class="result-tile" style="background:#fbf4f1;"><b id="res-sts" style="color:var(--primary-dark);">0</b><span style="color:var(--text-muted);">stitches across</span></div>
+              <div class="result-tile" style="background:var(--accent-light);"><b id="res-rows" style="color:var(--accent-dark);">0</b><span style="color:#4c5a50;">rows long</span></div>
+            </div>
+            <div style="font-size:0.92rem; font-weight:700;" id="res-start"></div>
+            <div style="font-size:0.78rem; color:var(--text-muted);" id="res-basis"></div>
+          </section>
 
-          <!-- Gauge & Stitch Calculator -->
-          <div class="card">
+          <!-- Scrap -->
+          <section class="panel" style="flex:1 1 320px; padding:20px;">
             <div>
-              <h2 style="font-size:1.1rem; margin-bottom:4px;">📏 Gauge & Stitch Calculator</h2>
-              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Convert target cm measurements into starting chains/stitches & rows.</p>
-              <div style="display:flex; gap:10px;">
-                <div class="form-group" style="flex:1;">
-                  <label>Yarn Weight Preset</label>
-                  <select id="gauge-preset" onchange="applyGaugePreset()">
-                    <option value="fine">Fine (28 sts / 10cm)</option>
-                    <option value="dk" selected>DK (22 sts / 10cm)</option>
-                    <option value="aran">Aran (18 sts / 10cm)</option>
-                    <option value="chunky">Chunky (14 sts / 10cm)</option>
-                    <option value="super-chunky">Super Chunky (10 sts / 10cm)</option>
-                  </select>
-                </div>
-                <div class="form-group" style="flex:1;">
-                  <label>Target Width (cm)</label>
-                  <input type="number" id="gauge-cm" value="50" oninput="calcGauge()" />
-                </div>
-              </div>
-              <div style="display:flex; gap:10px;">
-                <div class="form-group" style="flex:1;">
-                  <label>Stitches per 10cm</label>
-                  <input type="number" id="gauge-sts-10" value="22" oninput="calcGauge()" />
-                </div>
-                <div class="form-group" style="flex:1;">
-                  <label>Rows per 10cm</label>
-                  <input type="number" id="gauge-rows-10" value="28" oninput="calcGauge()" />
-                </div>
-              </div>
+              <h2 style="font-size:1.15rem; margin-bottom:4px;">Scrap yarn calculator</h2>
+              <p style="font-size:0.82rem; color:var(--text-muted);">Weigh leftover yarn on kitchen scales to estimate what's left.</p>
             </div>
-            <div style="background:#faf8f5; border-radius:12px; padding:14px; text-align:center; margin-top:8px;">
-              <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Starting Count Needed</div>
-              <div style="font-size:1.5rem; font-weight:800; color:var(--accent); margin-top:4px;">
-                <span id="res-sts">110</span> sts <span style="font-size:0.9rem; color:var(--text-muted);">• <span id="res-rows">140</span> rows</span>
-              </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" id="scrap-weight-chips" role="group" aria-label="Yarn weight"></div>
+            <div class="form-group" style="margin:0;">
+              <label for="calc-fiber">Fibre</label>
+              <select id="calc-fiber" onchange="calcScrapLength()">
+                <option value="acrylic" selected>Acrylic</option>
+                <option value="wool">Wool / blend</option>
+                <option value="cotton">Cotton</option>
+              </select>
             </div>
-          </div>
+            <div class="two-col">
+              <div class="form-group" style="margin:0;"><label for="calc-grams">Ball weight (g)</label><input type="number" id="calc-grams" placeholder="e.g. 45" oninput="calcScrapLength()" /></div>
+              <div class="form-group" style="margin:0;"><label for="calc-needed">Pattern needs (m)</label><input type="number" id="calc-needed" placeholder="optional" oninput="calcScrapLength()" /></div>
+            </div>
+            <div class="result-tile" style="background:var(--soft);">
+              <span style="display:inline; font-size:2.2rem; font-weight:800; color:var(--primary-dark);" id="res-meters">0</span>
+              <span style="display:inline; color:var(--text-muted);">m</span>
+              <span style="display:inline; margin:0 10px; color:#c9bba8;">·</span>
+              <span style="display:inline; font-size:1.5rem; font-weight:800; color:var(--accent-dark);" id="res-yards">0</span>
+              <span style="display:inline; color:var(--text-muted);">yd</span>
+            </div>
+            <div style="font-size:0.9rem; font-weight:700; text-align:center;" id="calc-verdict"></div>
+          </section>
         </div>
       </section>
 
@@ -831,43 +511,35 @@
   </div>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="bottom-nav">
-    <button class="bottom-nav-btn active" data-tab="projects" onclick="switchTab('projects')">📋<span>Projects</span></button>
-    <button class="bottom-nav-btn" data-tab="stash" onclick="switchTab('stash')">🧶<span>Stash</span></button>
-    <button class="bottom-nav-btn" data-tab="patterns" onclick="switchTab('patterns')">🖼️<span>Patterns</span></button>
-    <button class="bottom-nav-btn" data-tab="grid" onclick="switchTab('grid')">⊞<span>Grid</span></button>
-    <button class="bottom-nav-btn" data-tab="calculators" onclick="switchTab('calculators')">🧮<span>Calc</span></button>
+  <nav class="bottom-nav" aria-label="Sections">
+    <button class="bottom-nav-btn active" data-tab="projects" onclick="switchTab('projects')"><svg class="ico" style="width:22px;height:22px"><use href="#i-projects"/></svg><span>Projects</span></button>
+    <button class="bottom-nav-btn" data-tab="stash" onclick="switchTab('stash')"><svg class="ico" style="width:22px;height:22px"><use href="#i-stash"/></svg><span>Stash</span></button>
+    <button class="bottom-nav-btn" data-tab="patterns" onclick="switchTab('patterns')"><svg class="ico" style="width:22px;height:22px"><use href="#i-patterns"/></svg><span>Patterns</span></button>
+    <button class="bottom-nav-btn" data-tab="grid" onclick="switchTab('grid')"><svg class="ico" style="width:22px;height:22px"><use href="#i-grid"/></svg><span>Grid</span></button>
+    <button class="bottom-nav-btn" data-tab="calculators" onclick="switchTab('calculators')"><svg class="ico" style="width:22px;height:22px"><use href="#i-calc"/></svg><span>Calc</span></button>
   </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Project Add/Edit Modal -->
   <div class="modal" id="project-modal">
     <div class="modal-box">
       <h2 style="font-size:1.2rem; margin-bottom:14px;" id="proj-modal-title">Edit Project</h2>
       <input type="hidden" id="pm-row" />
-      <div class="form-group"><label>Project Name</label><input type="text" id="pm-name" /></div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;">
-          <label>Status</label>
-          <select id="pm-status">
-            <option value="In progress">In progress</option>
-            <option value="Ready to go">Ready to go</option>
-            <option value="Need yarn">Need yarn</option>
-            <option value="Not started">Not started</option>
-            <option value="Paused">Paused</option>
-            <option value="Complete">Complete</option>
-          </select>
-        </div>
-        <div class="form-group" style="flex:1;"><label>Hook Size</label><input type="text" id="pm-hook" placeholder="e.g. 5mm" /></div>
+      <div class="form-group"><label for="pm-name">Project name</label><input type="text" id="pm-name" /></div>
+      <div class="form-row">
+        <div class="form-group"><label for="pm-status">Status</label><select id="pm-status"></select></div>
+        <div class="form-group"><label for="pm-hook">Hook size</label><input type="text" id="pm-hook" placeholder="e.g. 5mm" /></div>
       </div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;"><label>Pattern Link / Source</label><input type="text" id="pm-pattern" placeholder="e.g. Etsy PDF or https://..." /></div>
-        <div class="form-group" style="flex:1;"><label>Total Rows Goal (Optional)</label><input type="number" id="pm-total-rows" placeholder="e.g. 60" /></div>
+      <div class="form-row">
+        <div class="form-group"><label for="pm-pattern">Pattern link / source</label><input type="text" id="pm-pattern" placeholder="e.g. Etsy PDF or https://…" /></div>
+        <div class="form-group"><label for="pm-total-rows">Total rows (for progress bar)</label><input type="number" id="pm-total-rows" placeholder="e.g. 60" /></div>
       </div>
-      <div class="form-group"><label>Yarn Spec</label><input type="text" id="pm-yarn" placeholder="e.g. Hayfield Bonus DK" /></div>
-      <div class="form-group"><label>Notes</label><textarea id="pm-notes" rows="4"></textarea></div>
-      <button class="btn-primary" style="width:100%; padding:12px;" onclick="saveProjectModal()">Save Project</button>
-      <button id="pm-delete-btn" onclick="deleteProjectModal()" style="width:100%; background:none; border:none; color:#b84335; font-weight:700; margin-top:10px; cursor:pointer;">Delete Project</button>
-      <button onclick="closeModal('project-modal')" style="width:100%; background:none; border:none; color:var(--text-muted); margin-top:8px; cursor:pointer;">Cancel</button>
+      <div class="form-group"><label for="pm-yarn">Yarn spec</label><input type="text" id="pm-yarn" placeholder="e.g. Hayfield Bonus DK" /></div>
+      <div class="form-group"><label for="pm-notes">Notes</label><textarea id="pm-notes" rows="4"></textarea></div>
+      <button class="btn-primary" style="width:100%; padding:13px; justify-content:center;" onclick="saveProjectModal()">Save project</button>
+      <button id="pm-delete-btn" class="modal-link" style="color:#a63a2e; font-weight:700;" onclick="deleteProjectModal()">Delete project</button>
+      <button class="modal-link" style="color:var(--text-muted);" onclick="closeModal('project-modal')">Cancel</button>
     </div>
   </div>
 
@@ -876,207 +548,358 @@
     <div class="modal-box">
       <h2 style="font-size:1.2rem; margin-bottom:14px;" id="yarn-modal-title">Add Yarn</h2>
       <input type="hidden" id="ym-row" />
-      <div class="form-group"><label>Brand / Name</label><input type="text" id="ym-name" placeholder="e.g. Stylecraft Special DK" /></div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;">
-          <label>Weight</label>
+      <div class="form-group"><label for="ym-name">Brand / name</label><input type="text" id="ym-name" placeholder="e.g. Stylecraft Special DK" /></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="ym-weight">Weight</label>
           <select id="ym-weight">
-            <option value="DK">DK</option>
-            <option value="Aran">Aran</option>
-            <option value="Chunky">Chunky</option>
-            <option value="Super Chunky">Super Chunky</option>
-            <option value="Fine">Fine</option>
+            <option value="DK">DK</option><option value="Aran">Aran</option><option value="Chunky">Chunky</option>
+            <option value="Super Chunky">Super Chunky</option><option value="Fine">Fine</option>
+            <option value="Macrame">Macrame</option><option value="Cord">Cord</option>
           </select>
         </div>
-        <div class="form-group" style="flex:1;"><label>Hook (mm)</label><input type="text" id="ym-hook" placeholder="4" /></div>
+        <div class="form-group"><label for="ym-hook">Hook (mm)</label><input type="text" id="ym-hook" placeholder="4" /></div>
       </div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;"><label>Colour</label><input type="text" id="ym-colour" placeholder="Sage" /></div>
-        <div class="form-group" style="flex:1;"><label>Shade</label><input type="text" id="ym-shade" placeholder="1725" /></div>
+      <div class="form-row">
+        <div class="form-group"><label for="ym-grams">Ball weight (g)</label><input type="number" id="ym-grams" placeholder="100" /></div>
+        <div class="form-group"><label for="ym-meters">Length (m)</label><input type="number" id="ym-meters" placeholder="240" /></div>
       </div>
-      <div class="form-group"><label>Notes</label><textarea id="ym-notes" rows="2" placeholder="e.g. Super soft, bought 2 balls from Hobbycraft"></textarea></div>
-      <div style="display:flex; gap:16px; margin:10px 0; font-size:0.85rem;">
+      <div class="form-row">
+        <div class="form-group"><label for="ym-colour">Colour</label><input type="text" id="ym-colour" placeholder="Sage" /></div>
+        <div class="form-group"><label for="ym-shade">Shade</label><input type="text" id="ym-shade" placeholder="1725" /></div>
+      </div>
+      <div class="form-group"><label for="ym-notes">Notes</label><textarea id="ym-notes" rows="2" placeholder="e.g. Super soft, bought 2 balls from Hobbycraft"></textarea></div>
+      <div style="display:flex; gap:16px; margin:10px 0; font-size:0.86rem; flex-wrap:wrap;">
         <label><input type="checkbox" id="ym-scrap" /> Scrap</label>
-        <label><input type="checkbox" id="ym-tag" checked /> Tag Intact</label>
-        <label><input type="checkbox" id="ym-used" /> Marked as Used Up</label>
+        <label><input type="checkbox" id="ym-tag" checked /> Tag intact</label>
+        <label><input type="checkbox" id="ym-used" /> Used up</label>
       </div>
-      <button class="btn-primary" style="width:100%; padding:12px;" onclick="saveYarnModal()">Save Yarn</button>
-      <button onclick="closeModal('yarn-modal')" style="width:100%; background:none; border:none; color:var(--text-muted); margin-top:8px; cursor:pointer;">Cancel</button>
+      <button class="btn-primary" style="width:100%; padding:13px; justify-content:center;" onclick="saveYarnModal()">Save yarn</button>
+      <button class="modal-link" style="color:var(--text-muted);" onclick="closeModal('yarn-modal')">Cancel</button>
     </div>
   </div>
 
-  <!-- Pattern Add Modal -->
+  <!-- Pattern Add/Edit Modal -->
   <div class="modal" id="pattern-modal">
     <div class="modal-box">
-      <h2 style="font-size:1.2rem; margin-bottom:14px;">Add Pattern</h2>
-      <div class="form-group"><label>Pattern Title</label><input type="text" id="pat-name" placeholder="e.g. Daisy Granny Tote" /></div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;">
-          <label>Status</label>
-          <select id="pat-status">
-            <option value="Purchased">Purchased</option>
-            <option value="Wanted">Wanted</option>
-          </select>
+      <h2 style="font-size:1.2rem; margin-bottom:14px;" id="pat-modal-title">Add Pattern</h2>
+      <input type="hidden" id="pat-id" />
+      <div class="form-group"><label for="pat-name">Pattern title</label><input type="text" id="pat-name" placeholder="e.g. Daisy Granny Tote" /></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pat-status">Status</label>
+          <select id="pat-status"><option value="Wanted">Wanted</option><option value="Purchased">Purchased</option><option value="Free">Free</option></select>
         </div>
-        <div class="form-group" style="flex:1;">
-          <label>Craft Type</label>
-          <select id="pat-craft">
-            <option value="Crochet">Crochet</option>
-            <option value="Tunisian">Tunisian</option>
-            <option value="Knit">Knit</option>
-          </select>
+        <div class="form-group">
+          <label for="pat-craft">Craft</label>
+          <select id="pat-craft"><option value="Crochet">Crochet</option><option value="Tunisian">Tunisian</option><option value="Knit">Knit</option></select>
         </div>
       </div>
-      <div style="display:flex; gap:10px;">
-        <div class="form-group" style="flex:1;"><label>Yarn Needed</label><input type="text" id="pat-yarn" placeholder="e.g. DK Cotton" /></div>
-        <div class="form-group" style="flex:1;"><label>Amount Needed</label><input type="text" id="pat-amount" placeholder="e.g. 300g / 650m" /></div>
+      <div class="form-row">
+        <div class="form-group"><label for="pat-price">Price (£)</label><input type="number" step="0.01" id="pat-price" placeholder="0.00" /></div>
+        <div class="form-group">
+          <label for="pat-source">Where from</label>
+          <input type="text" id="pat-source" list="pat-source-list" placeholder="Ravelry, Etsy…" />
+          <datalist id="pat-source-list"><option value="Ravelry"></option><option value="Etsy"></option><option value="Instagram"></option><option value="TikTok"></option><option value="Blog"></option><option value="Book / magazine"></option></datalist>
+        </div>
       </div>
-      <div class="form-group"><label>Link (Optional)</label><input type="url" id="pat-link" placeholder="https://..." /></div>
-      <div class="form-group">
-        <label>Cover Photo (Optional)</label>
-        <input type="file" id="pat-image" accept="image/*" />
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pat-weight">Yarn weight</label>
+          <select id="pat-weight"><option value="">—</option><option>Fine</option><option>DK</option><option>Aran</option><option>Chunky</option><option>Super Chunky</option></select>
+        </div>
+        <div class="form-group"><label for="pat-tool">Hook / needles</label><input type="text" id="pat-tool" placeholder="e.g. 5mm hook" /></div>
       </div>
-      <button class="btn-primary" style="width:100%; padding:12px;" onclick="savePatternModal()">Save Pattern</button>
-      <button onclick="closeModal('pattern-modal')" style="width:100%; background:none; border:none; color:var(--text-muted); margin-top:8px; cursor:pointer;">Cancel</button>
+      <div class="form-row">
+        <div class="form-group"><label for="pat-yarn">Yarn needed</label><input type="text" id="pat-yarn" placeholder="e.g. DK cotton" /></div>
+        <div class="form-group"><label for="pat-amount">Amount needed</label><input type="text" id="pat-amount" placeholder="e.g. 300g / 650m" /></div>
+      </div>
+      <div class="form-group"><label for="pat-link">Link (optional)</label><input type="url" id="pat-link" placeholder="https://…" /></div>
+      <div class="form-group"><label for="pat-image">Cover photo (optional)</label><input type="file" id="pat-image" accept="image/*" /></div>
+      <div class="form-group"><label for="pat-image-link">…or paste an image link</label><input type="url" id="pat-image-link" placeholder="https://… (right-click a picture → Copy image address)" /></div>
+      <button class="btn-primary" style="width:100%; padding:13px; justify-content:center;" onclick="savePatternModal()">Save pattern</button>
+      <button id="pat-delete-btn" class="modal-link" style="color:#a63a2e; font-weight:700;" onclick="deletePattern()">Delete pattern</button>
+      <button class="modal-link" style="color:var(--text-muted);" onclick="closeModal('pattern-modal')">Cancel</button>
     </div>
   </div>
 
   <!-- Assign Project Picker -->
   <div class="modal" id="assign-modal">
     <div class="modal-box">
-      <h2 style="font-size:1.15rem; margin-bottom:12px;">Assign Yarn to Project</h2>
+      <h2 style="font-size:1.15rem; margin-bottom:12px;">Assign yarn to project</h2>
       <div id="assign-list"></div>
-      <button onclick="assignSkeinTo('')" style="width:100%; background:none; border:none; color:#b84335; font-weight:700; margin-top:10px; cursor:pointer;">Unassign</button>
-      <button onclick="closeModal('assign-modal')" style="width:100%; background:none; border:none; color:var(--text-muted); margin-top:8px; cursor:pointer;">Cancel</button>
+      <button class="modal-link" style="color:#a63a2e; font-weight:700;" onclick="assignSkeinTo('')">Unassign</button>
+      <button class="modal-link" style="color:var(--text-muted);" onclick="closeModal('assign-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Backup Modal -->
+  <div class="modal" id="backup-modal">
+    <div class="modal-box">
+      <h2 style="font-size:1.2rem; margin-bottom:8px;">Backup &amp; restore</h2>
+      <p style="font-size:0.88rem; line-height:1.5; color:var(--text-muted); margin-bottom:14px;">
+        Your yarn, projects, notes, patterns, row counters and featured project are saved in your Google Sheet.
+        Attached pattern PDFs and the grid chart image are only saved in <b>this browser on this device</b>.
+        Clearing browser data (or iPhone Safari clearing it after a few weeks without a visit) would delete them.
+        Download a backup now and then, and use it to copy everything to your other device.
+      </p>
+      <button class="btn-primary" style="width:100%; padding:13px; justify-content:center;" onclick="exportBackup()">Download backup file</button>
+      <label class="btn-secondary" style="width:100%; padding:12px; justify-content:center; margin-top:8px; cursor:pointer;">
+        Restore from a backup file
+        <input type="file" accept="application/json,.json" style="display:none;" onchange="importBackup(event)" />
+      </label>
+      <button class="modal-link" style="color:var(--text-muted);" onclick="closeModal('backup-modal')">Close</button>
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyL4si7OB71uYZJnrrtJb79gaitfdGcpkRwtM_T8S_kAhZBHFf3mhpLnMg4KB7b2oqZyw/exec";
 
-    // App State
-    let stash = JSON.parse(localStorage.getItem('stash_data')) || [];
-    let planner = JSON.parse(localStorage.getItem('planner_data')) || [];
-    let roughNotes = JSON.parse(localStorage.getItem('notes_data')) || [];
-    let patterns = JSON.parse(localStorage.getItem('patterns_data')) || [];
-    let rowCounters = JSON.parse(localStorage.getItem('row_counters_data')) || {};
-    let rowGoals = JSON.parse(localStorage.getItem('row_goals_data')) || {};
+    // ---------- Safe storage helpers ----------
+    function load(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; }
+    }
+    function save(key, value) {
+      try { localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value)); }
+      catch (e) { toast('Storage is full – download a backup and remove some photos.'); }
+    }
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const safeUrl = u => { const s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : (/^[\w-]+(\.[\w-]+)+(\/|$)/.test(s) ? 'https://' + s : ''); };
+    const norm = s => String(s || '').trim().toLowerCase();
+
+    // ---------- App state ----------
+    let stash = load('stash_data', []);
+    let planner = load('planner_data', []);
+    let roughNotes = load('notes_data', []);
+    let patterns = load('patterns_data', []);
+    let rowCounters = load('row_counters_data', {});
+    let rowGoals = load('row_goals_data', {});
     let featuredProjectName = localStorage.getItem('featured_project') || "";
-    let pdfMeta = JSON.parse(localStorage.getItem('project_pdfs_meta')) || {};
-    let gridState = JSON.parse(localStorage.getItem('grid_follower_state')) || { rows: 20, cols: 20, currentRow: 1, dir: 'bottom-up', hasImg: false };
+    let pdfMeta = load('project_pdfs_meta', {});
+    let usedOverrides = load('used_overrides', {});   // keeps "used" ticks even if the sheet can't store them yet
+    let gridState = Object.assign({ rows: 20, cols: 20, currentRow: 1, dir: 'bottom-up', hasImg: false }, load('grid_follower_state', {}));
 
     let activeTab = 'projects';
     let projStatusFilter = 'active';
     let yarnFilter = 'all';
-    let patFilter = 'all';
-    let assigningRowIndex = null;
+    let patStatusFilter = 'all';
+    let patCraftFilter = 'all';
+    let gaugeCraft = 'crochet', gaugeWeight = 'DK', scrapWeight = 'DK';
+    let assigningGroup = null;
 
-    // --- IndexedDB for PDFs, Pattern Covers & Grid Images ---
+    // ---------- Sync safety ----------
+    // Rows in the sheet are addressed by row number. After an add or delete, numbers can shift,
+    // so row-based actions are paused until a fresh sync has come back.
+    let serverV2 = load('server_v2', false); // true once the new Apps Script (patterns, progress, settings) is deployed
+    let pendingProgress = {};  // project name -> timer, while row-counter taps are waiting to be sent
+    let sheetIdeas = [];       // old "Other ideas" rows, offered for import into Patterns
+    let inFlight = 0;          // writes still being sent
+    let writeSeq = 0;          // increments on each write, so a stale fetch can't overwrite newer local changes
+    let structuralPending = false;
+    let refetchTimer = null;
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+    function rowSafe(item) {
+      if (structuralPending || (item && item.pending)) { toast('Still saving to your sheet – try again in a moment.'); return false; }
+      return true;
+    }
+
+    // ---------- IndexedDB (PDFs, pattern photos, grid image) ----------
+    let dbPromise = null;
     function openDb() {
-      return new Promise((resolve, reject) => {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
         const req = indexedDB.open("YarnTrackerMediaDB", 1);
         req.onupgradeneeded = e => e.target.result.createObjectStore("files");
         req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onerror = () => { dbPromise = null; reject(req.error); };
       });
+      return dbPromise;
     }
-    async function dbPut(key, blob) {
+    async function dbOp(mode, fn) {
       const db = await openDb();
       return new Promise((res, rej) => {
-        const tx = db.transaction("files", "readwrite");
-        tx.objectStore("files").put(blob, key);
-        tx.oncomplete = () => res();
+        const tx = db.transaction("files", mode);
+        const r = fn(tx.objectStore("files"));
+        tx.oncomplete = () => res(r && 'result' in r ? r.result : undefined);
         tx.onerror = () => rej(tx.error);
       });
     }
-    async function dbGet(key) {
-      const db = await openDb();
-      return new Promise((res, rej) => {
-        const tx = db.transaction("files", "readonly");
-        const req = tx.objectStore("files").get(key);
-        req.onsuccess = () => res(req.result);
-        req.onerror = () => rej(req.error);
-      });
-    }
+    const dbPut = (key, blob) => dbOp('readwrite', s => s.put(blob, key));
+    const dbGet = key => dbOp('readonly', s => s.get(key));
+    const dbDel = key => dbOp('readwrite', s => s.delete(key));
+    const dbKeys = () => dbOp('readonly', s => s.getAllKeys());
 
+    const urlCache = {};
+    async function mediaUrl(key) {
+      if (urlCache[key]) return urlCache[key];
+      try {
+        const blob = await dbGet(key);
+        if (!blob) return null;
+        return (urlCache[key] = URL.createObjectURL(blob));
+      } catch (e) { return null; }
+    }
+    function dropUrl(key) { if (urlCache[key]) { URL.revokeObjectURL(urlCache[key]); delete urlCache[key]; } }
+
+    // ---------- Sheet sync ----------
     function setSyncText(state, txt) {
       const m = document.getElementById('mobile-sync');
       const d = document.getElementById('desktop-sync');
-      if (m) { m.className = 'sync-pill ' + state; m.innerText = txt; }
-      if (d) { d.innerText = txt; }
+      if (m) { m.className = 'sync-pill ' + state; m.textContent = txt; }
+      if (d) d.textContent = txt;
     }
 
-    async function fetchFromSheet() {
-      setSyncText('syncing', '🔄 Syncing...');
-      try {
-        const res = await fetch(API_URL);
-        const data = await res.json();
-        if (data.yarn) stash = data.yarn;
-        if (data.planner) planner = data.planner;
-        if (data.roughNotes) roughNotes = data.roughNotes;
+    const validName = n => typeof n === 'string' && n.trim() !== '' && n.trim().toLowerCase() !== 'project name';
 
-        localStorage.setItem('stash_data', JSON.stringify(stash));
-        localStorage.setItem('planner_data', JSON.stringify(planner));
-        localStorage.setItem('notes_data', JSON.stringify(roughNotes));
-        setSyncText('synced', '✓ Synced');
+    async function fetchFromSheet(manual) {
+      if (inFlight > 0) { scheduleRefetch(); return; }
+      const seqAtStart = writeSeq;
+      setSyncText('syncing', 'Syncing…');
+      try {
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (writeSeq !== seqAtStart || inFlight > 0) { scheduleRefetch(); return; } // a newer change is on its way
+
+        // Only replace local data with real lists. An empty list replaces local data
+        // only when we had nothing either, so a glitchy response can't wipe your cache.
+        const take = (incoming, current) => Array.isArray(incoming) && (incoming.length > 0 || current.length === 0) ? incoming : current;
+        stash = take(data.yarn, stash).filter(y => y && (y.name || y.colour));
+        planner = take(data.planner, planner).filter(p => p && validName(p.name));
+        roughNotes = take(data.roughNotes, roughNotes);
+        sheetIdeas = Array.isArray(data.ideas) ? data.ideas.filter(i => validName(i.name)) : [];
+
+        if (data.version >= 2) {
+          serverV2 = true; save('server_v2', true);
+          // Row counters, totals and featured project now live in the sheet
+          planner.forEach(p => {
+            if (pendingProgress[p.name]) return;             // taps not sent yet: keep what's on screen
+            if (p.rowsDone || !(p.name in rowCounters) || load('patterns_migrated', false)) rowCounters[p.name] = Number(p.rowsDone) || 0;
+            if (p.totalRows) rowGoals[p.name] = Number(p.totalRows); else if (load('patterns_migrated', false)) delete rowGoals[p.name];
+          });
+          save('row_counters_data', rowCounters); save('row_goals_data', rowGoals);
+          const s = data.settings || {};
+          if ('featuredProject' in s) { featuredProjectName = String(s.featuredProject || ''); save('featured_project', featuredProjectName); }
+          mergePatternsFromSheet(Array.isArray(data.patterns) ? data.patterns : []);
+          migrateLocalDataOnce();
+        }
+
+        // Clear "used" overrides once the sheet agrees with them
+        stash.forEach(y => { const k = yarnKey(y); if (k in usedOverrides && Boolean(y.isUsed) === usedOverrides[k]) delete usedOverrides[k]; });
+
+        save('stash_data', stash);
+        save('planner_data', planner);
+        save('notes_data', roughNotes);
+        save('used_overrides', usedOverrides);
+        structuralPending = false;
+        setSyncText('synced', 'Synced ✓');
+        if (manual) toast('Synced with your sheet');
         render();
       } catch (e) {
-        setSyncText('', 'Offline (Cached)');
+        setSyncText('error', 'Offline (cached)');
         render();
       }
     }
 
+    function scheduleRefetch(delay = 1800) {
+      clearTimeout(refetchTimer);
+      refetchTimer = setTimeout(() => fetchFromSheet(), delay);
+    }
+
     async function postAction(payload) {
-      setSyncText('syncing', 'Saving...');
+      writeSeq++;
+      inFlight++;
+      // Only these shift row numbers in the sheet (patterns and settings are matched by id/key instead)
+      if (['ADD_YARN', 'DELETE_YARN', 'ADD_PLANNER', 'DELETE_ROW'].includes(payload.action)) structuralPending = true;
+      setSyncText('syncing', 'Saving…');
       try {
         await fetch(API_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        setTimeout(fetchFromSheet, 1200);
       } catch (e) {
-        setSyncText('', 'Save failed');
+        setSyncText('error', 'Save failed');
+        toast('Could not reach your sheet – the change may not be saved.');
+      } finally {
+        inFlight--;
+        if (inFlight === 0) scheduleRefetch();
       }
     }
 
-    // --- Navigation ---
+    // ---------- Navigation ----------
     function switchTab(tab) {
       activeTab = tab;
       ['projects', 'stash', 'patterns', 'grid', 'calculators'].forEach(t => {
         document.getElementById('view-' + t).style.display = t === tab ? 'block' : 'none';
       });
-      document.querySelectorAll('.nav-item, .bottom-nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
+      document.querySelectorAll('.nav-item, .bottom-nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      window.scrollTo(0, 0);
       render();
     }
 
-    // --- Status Helpers ---
-    function getStatusClass(status) {
-      const s = (status || '').toLowerCase();
-      if (s.includes('progress') || s === 'yes') return 'st-progress';
-      if (s.includes('ready')) return 'st-ready';
-      if (s.includes('need')) return 'st-needyarn';
-      if (s.includes('pause')) return 'st-paused';
-      if (s.includes('complete')) return 'st-complete';
-      return 'st-notstarted';
+    // ---------- Status helpers ----------
+    const STATUS_ORDER = ['In progress', 'Ready to go', 'Need yarn', 'Not started', 'Paused', 'Complete'];
+    const STATUS_DOT = { 'In progress': '#c96459', 'Ready to go': '#3b73b9', 'Need yarn': '#c9971c', 'Not started': '#8d837a', 'Paused': '#8a6aa6', 'Complete': '#5b8266' };
+    function canonicalStatus(status) {
+      const s = norm(status);
+      if (s.includes('progress') || s === 'yes' || s === 'doing') return 'In progress';
+      if (s.includes('ready')) return 'Ready to go';
+      if (s.includes('need')) return 'Need yarn';
+      if (s.includes('pause')) return 'Paused';
+      if (s.includes('complete') || s === 'done' || s === 'finished') return 'Complete';
+      return 'Not started';
+    }
+    const STATUS_CLASS = { 'In progress': 'st-progress', 'Ready to go': 'st-ready', 'Need yarn': 'st-needyarn', 'Not started': 'st-notstarted', 'Paused': 'st-paused', 'Complete': 'st-complete' };
+    const getStatusClass = status => STATUS_CLASS[canonicalStatus(status)];
+    const isComplete = p => canonicalStatus(p.status) === 'Complete';
+
+    // Status <option>s. Keeps any custom status already in the sheet (e.g. "Need fabric") instead of blanking it.
+    function statusOptions(current) {
+      const opts = STATUS_ORDER.slice();
+      if (current && !opts.includes(current)) opts.unshift(current);
+      return opts.map(o => `<option value="${esc(o)}"${o === (current || 'Not started') ? ' selected' : ''}>${esc(o)}</option>`).join('');
     }
 
+    function plannerItem(p) {
+      return { name: p.name, status: p.status, hook: p.hook || '', pattern: p.pattern || '', yarn: p.yarn || '', notes: p.notes || '' };
+    }
+
+    // ---------- Featured / rows ----------
     function toggleFeatured(name) {
       featuredProjectName = (featuredProjectName === name) ? "" : name;
-      localStorage.setItem('featured_project', featuredProjectName);
+      save('featured_project', featuredProjectName);
       render();
+      if (serverV2) postAction({ action: 'SET_SETTING', key: 'featuredProject', value: featuredProjectName });
     }
-
     function stepRow(name, delta) {
       rowCounters[name] = Math.max(0, (rowCounters[name] || 0) + delta);
-      localStorage.setItem('row_counters_data', JSON.stringify(rowCounters));
+      save('row_counters_data', rowCounters);
       render();
+      if (!serverV2) return;
+      // Wait until tapping stops, then send the latest count once
+      clearTimeout(pendingProgress[name]);
+      pendingProgress[name] = setTimeout(() => {
+        delete pendingProgress[name];
+        postAction({ action: 'SET_PROJECT_PROGRESS', name, rowsDone: rowCounters[name] || 0 });
+      }, 1200);
     }
+    // Send any unsent counts if the page is being closed or hidden
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'hidden') return;
+      Object.keys(pendingProgress).forEach(name => {
+        clearTimeout(pendingProgress[name]); delete pendingProgress[name];
+        const body = JSON.stringify({ action: 'SET_PROJECT_PROGRESS', name, rowsDone: rowCounters[name] || 0 });
+        if (navigator.sendBeacon) navigator.sendBeacon(API_URL, new Blob([body], { type: 'text/plain' }));
+      });
+    });
 
-    // --- PDF Handling ---
+    // ---------- PDFs ----------
     function uploadProjectPdf(name) {
       const inp = document.createElement('input');
       inp.type = 'file';
@@ -1084,507 +907,747 @@
       inp.onchange = async e => {
         const f = e.target.files[0];
         if (!f) return;
-        await dbPut('pdf_' + name, f);
-        pdfMeta[name] = f.name;
-        localStorage.setItem('project_pdfs_meta', JSON.stringify(pdfMeta));
-        render();
+        try {
+          await dbPut('pdf_' + name, f);
+          dropUrl('pdf_' + name);
+          pdfMeta[name] = f.name;
+          save('project_pdfs_meta', pdfMeta);
+          render();
+        } catch (err) { toast('Could not save the file on this device.'); }
       };
       inp.click();
     }
-
     async function viewProjectPdf(name) {
-      const blob = await dbGet('pdf_' + name);
-      if (!blob) return alert('No PDF attached yet. Click Edit to attach one.');
-      const url = URL.createObjectURL(blob);
+      const url = await mediaUrl('pdf_' + name);
+      if (!url) { delete pdfMeta[name]; save('project_pdfs_meta', pdfMeta); render(); return toast('That PDF is no longer on this device – please attach it again.'); }
       window.open(url, '_blank');
     }
 
-    // --- Projects Rendering ---
+    // ---------- Projects ----------
     function renderProjects() {
-      const q = document.getElementById('proj-search').value.toLowerCase();
+      const q = norm(document.getElementById('proj-search').value);
       const sortMode = document.getElementById('proj-sort').value;
 
-      // Status counts for chips
-      const counts = { active: 0, 'In progress': 0, 'Ready to go': 0, 'Need yarn': 0, 'Not started': 0, 'Paused': 0, 'Complete': 0, all: planner.length };
-      planner.forEach(p => {
-        const st = (p.status || 'Not started').trim();
-        if (st.toLowerCase() !== 'complete') counts.active++;
-        if (st.toLowerCase().includes('progress')) counts['In progress']++;
-        else if (st.toLowerCase().includes('ready')) counts['Ready to go']++;
-        else if (st.toLowerCase().includes('need')) counts['Need yarn']++;
-        else if (st.toLowerCase().includes('pause')) counts['Paused']++;
-        else if (st.toLowerCase().includes('complete')) counts['Complete']++;
-        else counts['Not started']++;
-      });
+      const counts = { active: 0, all: planner.length };
+      STATUS_ORDER.forEach(s => counts[s] = 0);
+      planner.forEach(p => { const c = canonicalStatus(p.status); counts[c]++; if (c !== 'Complete') counts.active++; });
 
-      const chipDefs = [
-        { id: 'active', label: `Active ${counts.active}`, dot: null },
-        { id: 'In progress', label: `In progress ${counts['In progress']}`, dot: '#c96459' },
-        { id: 'Ready to go', label: `Ready to go ${counts['Ready to go']}`, dot: '#3182ce' },
-        { id: 'Need yarn', label: `Need yarn ${counts['Need yarn']}`, dot: '#d69e2e' },
-        { id: 'Not started', label: `Not started ${counts['Not started']}`, dot: '#718096' },
-        { id: 'Paused', label: `Paused ${counts['Paused']}`, dot: '#805ad5' },
-        { id: 'Complete', label: `Complete ${counts['Complete']}`, dot: '#38a169' },
-        { id: 'all', label: `All ${counts.all}`, dot: null }
-      ];
-
+      const chipDefs = [{ id: 'active', label: 'Active' }, ...STATUS_ORDER.map(s => ({ id: s, label: s, dot: STATUS_DOT[s] })), { id: 'all', label: 'All' }];
       document.getElementById('proj-status-chips').innerHTML = chipDefs.map(c => `
         <button class="filter-chip ${projStatusFilter === c.id ? 'active' : ''}" onclick="projStatusFilter='${c.id}'; render();">
-          ${c.dot ? `<span class="dot" style="background:${c.dot};"></span>` : ''}
-          ${c.label}
-        </button>
-      `).join('');
+          ${c.dot ? `<span class="dot" style="background:${c.dot};"></span>` : ''}${c.label} <span class="n">${counts[c.id]}</span>
+        </button>`).join('');
 
-      // Featured Project Hero
-      let featured = planner.find(p => p.name === featuredProjectName) || planner.find(p => (p.status || '').toLowerCase().includes('progress'));
+      // Featured project (starred, or first in progress)
+      const featured = planner.find(p => p.name === featuredProjectName) || planner.find(p => canonicalStatus(p.status) === 'In progress');
       const featContainer = document.getElementById('featured-project-container');
       if (featured) {
         const curRow = rowCounters[featured.name] || 0;
         const goalRows = rowGoals[featured.name] || 0;
         const pct = goalRows > 0 ? Math.min(100, Math.round((curRow / goalRows) * 100)) : 0;
-        const assigned = stash.filter(s => (s.project || '').trim().toLowerCase() === featured.name.trim().toLowerCase());
-        const encFeat = encodeURIComponent(featured.name);
+        const assigned = stash.filter(s => norm(s.project) === norm(featured.name));
+        const enc = encodeURIComponent(featured.name);
+        const link = safeUrl(featured.pattern);
 
         featContainer.innerHTML = `
-          <div class="featured-card">
-            <div>
-              <div class="featured-kicker">
-                <span>Currently working on</span>
-                <span class="status-pill ${getStatusClass(featured.status)}">${featured.status}</span>
-              </div>
-              <div class="featured-title">${featured.name}</div>
-              <div class="featured-meta">
-                ${featured.hook ? `Hook ${featured.hook} • ` : ''}${featured.pattern || 'Freehand'}
-              </div>
-              <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">Notes</div>
-              <div class="featured-notes-box">${featured.notes || 'No notes added yet. Click Edit notes to add reminders.'}</div>
-              <div>
-                ${assigned.map(y => `<span class="yarn-chip">${y.name} • ${y.colour}</span>`).join('')}
-              </div>
+          <section class="featured-card" aria-label="Featured project">
+            <div style="min-width:0;">
+              <div class="featured-kicker"><span>Currently working on</span><span class="status-pill ${getStatusClass(featured.status)}">${esc(featured.status || 'Not started')}</span></div>
+              <div class="featured-title">${esc(featured.name)}</div>
+              <div class="featured-meta">${featured.hook ? `Hook ${esc(featured.hook)} · ` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" style="color:#a64a3f;">Pattern link</a>` : esc(featured.pattern || 'Freehand')}</div>
+              <div class="label-caps">Notes</div>
+              <div class="featured-notes-box">${esc(featured.notes || 'No notes added yet. Use Edit notes to add reminders.')}</div>
+              <div>${assigned.map(y => `<span class="yarn-chip">${esc(y.name)} · ${esc(y.colour)}</span>`).join('')}</div>
             </div>
-
             <div class="featured-counter-panel">
               <div>
-                <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Row Counter</div>
+                <div class="label-caps">Row counter</div>
                 <div style="display:flex; align-items:baseline; gap:8px;">
                   <span class="counter-big-num">${curRow}</span>
-                  ${goalRows > 0 ? `<span style="font-size:0.9rem; color:var(--text-muted); font-weight:600;">of ${goalRows} rows</span>` : `<span style="font-size:0.9rem; color:var(--text-muted); font-weight:600;">rows</span>`}
+                  <span style="font-size:1rem; color:var(--text-muted); font-weight:600;">${goalRows > 0 ? `of ${goalRows} rows` : 'rows'}</span>
                 </div>
-                <div class="progress-track"><div class="progress-fill" style="width:${goalRows > 0 ? pct : 0}%;"></div></div>
+                ${goalRows > 0
+                  ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>`
+                  : `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">Add total rows in Edit to see a progress bar.</div>`}
               </div>
               <div>
                 <div class="counter-btn-row">
-                  <button class="counter-btn-minus" onclick="stepRow(decodeURIComponent('${encFeat}'), -1)">−</button>
-                  <button class="counter-btn-plus" onclick="stepRow(decodeURIComponent('${encFeat}'), 1)">+</button>
+                  <button class="counter-btn-minus" onclick="stepRow(decodeURIComponent('${enc}'), -1)" aria-label="Previous row">−</button>
+                  <button class="counter-btn-plus" onclick="stepRow(decodeURIComponent('${enc}'), 1)" aria-label="Next row">+</button>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   ${pdfMeta[featured.name]
-                    ? `<button class="btn-secondary" onclick="viewProjectPdf(decodeURIComponent('${encFeat}'))">📄 Open pattern PDF</button>`
-                    : `<button class="btn-secondary" onclick="uploadProjectPdf(decodeURIComponent('${encFeat}'))">📎 Attach PDF</button>`}
-                  <button class="btn-secondary" onclick="openProjectModal(${featured.rowIndex})">✏️ Edit notes</button>
+                    ? `<button class="btn-secondary" onclick="viewProjectPdf(decodeURIComponent('${enc}'))"><svg class="ico" style="width:15px;height:15px"><use href="#i-file"/></svg>Open pattern PDF</button>`
+                    : `<button class="btn-secondary" onclick="uploadProjectPdf(decodeURIComponent('${enc}'))"><svg class="ico" style="width:15px;height:15px"><use href="#i-file"/></svg>Attach PDF</button>`}
+                  <button class="btn-secondary" onclick="openProjectModal(${featured.rowIndex})">Edit notes</button>
                 </div>
               </div>
             </div>
-          </div>
-        `;
+          </section>`;
       } else {
         featContainer.innerHTML = '';
       }
 
-      // Filter & Sort Cards
+      // Filter & sort
       let list = planner.filter(p => {
-        if (q && !(p.name + ' ' + p.notes + ' ' + p.yarn).toLowerCase().includes(q)) return false;
-        const st = (p.status || 'Not started').toLowerCase();
+        if (q && !norm([p.name, p.notes, p.yarn, p.pattern].join(' ')).includes(q)) return false;
+        const c = canonicalStatus(p.status);
         if (projStatusFilter === 'all') return true;
-        if (projStatusFilter === 'active') return st !== 'complete';
-        return st.includes(projStatusFilter.toLowerCase());
+        if (projStatusFilter === 'active') return c !== 'Complete';
+        return c === projStatusFilter;
+      });
+      list.sort((a, b) => {
+        if (sortMode === 'alpha') return String(a.name).localeCompare(String(b.name));
+        if (sortMode === 'rows') return (rowCounters[b.name] || 0) - (rowCounters[a.name] || 0) || String(a.name).localeCompare(String(b.name));
+        return STATUS_ORDER.indexOf(canonicalStatus(a.status)) - STATUS_ORDER.indexOf(canonicalStatus(b.status)) || String(a.name).localeCompare(String(b.name));
       });
 
-      if (sortMode === 'alpha') {
-        list.sort((a, b) => a.name.localeCompare(b.name));
-      }
-
+      document.getElementById('projects-empty').style.display = list.length ? 'none' : 'block';
       document.getElementById('projects-grid').innerHTML = list.map(p => {
-        const assigned = stash.filter(s => (s.project || '').trim().toLowerCase() === p.name.trim().toLowerCase());
+        const assigned = stash.filter(s => norm(s.project) === norm(p.name));
         const r = rowCounters[p.name] || 0;
         const isStarred = featured && featured.name === p.name;
         const enc = encodeURIComponent(p.name);
-        const isUrl = p.pattern && p.pattern.startsWith('http');
+        const link = safeUrl(p.pattern);
 
         return `
-          <div class="card">
+          <div class="card${p.pending ? ' pending' : ''}">
             <div>
               <div class="card-top">
-                <div class="card-title">${p.name}</div>
-                <button class="star-btn ${isStarred ? 'starred' : ''}" title="Feature project" onclick="toggleFeatured(decodeURIComponent('${enc}'))">${isStarred ? '★' : '☆'}</button>
+                <div class="card-title">${esc(p.name)}</div>
+                <button class="star-btn ${isStarred ? 'starred' : ''}" title="${isStarred ? 'Featured project' : 'Make this the featured project'}" aria-label="${isStarred ? 'Featured project' : 'Make this the featured project'}" onclick="toggleFeatured(decodeURIComponent('${enc}'))">
+                  <svg class="ico" style="width:16px;height:16px" fill="${isStarred ? 'currentColor' : 'none'}"><use href="#i-star"/></svg>
+                </button>
               </div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                <span class="status-pill ${getStatusClass(p.status)}">${p.status}</span>
-                <span class="card-sub">${p.hook ? `Hook ${p.hook} • ` : ''}${isUrl ? `<a href="${p.pattern}" target="_blank" style="color:var(--primary);">Link</a>` : (p.pattern || 'Freehand')}</span>
+                <select class="status-select ${getStatusClass(p.status)}" aria-label="Status of ${esc(p.name)}" onchange="changeStatus(${p.rowIndex}, this.value)">${statusOptions(p.status)}</select>
+                <span class="card-sub" style="margin:0;">${p.hook ? `Hook ${esc(p.hook)} · ` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" style="color:#a64a3f;">Pattern link</a>` : esc(p.pattern || 'Freehand')}</span>
               </div>
-              ${p.notes ? `<div class="note-box">${p.notes}</div>` : ''}
-              <div style="margin-top:6px;">
-                ${assigned.map(y => `<span class="yarn-chip">${y.name} • ${y.colour}</span>`).join('')}
-              </div>
+              ${p.notes ? `<div class="note-box">${esc(p.notes)}</div>` : ''}
+              <div style="margin-top:6px;">${assigned.map(y => `<span class="yarn-chip">${esc(y.name)} · ${esc(y.colour)}</span>`).join('')}</div>
             </div>
-
             <div class="card-footer">
               <div class="mini-counter">
-                <span style="font-size:0.82rem; font-weight:800; color:var(--primary); min-width:52px;">Row ${r}</span>
-                <button class="mini-step" onclick="stepRow(decodeURIComponent('${enc}'), -1)">−</button>
-                <button class="mini-step plus" onclick="stepRow(decodeURIComponent('${enc}'), 1)">+</button>
+                <span style="font-size:0.86rem; font-weight:800; color:var(--primary-dark); min-width:56px;">Row ${r}${rowGoals[p.name] ? `<span style="font-weight:600; color:var(--text-muted);">/${rowGoals[p.name]}</span>` : ''}</span>
+                <button class="mini-step" onclick="stepRow(decodeURIComponent('${enc}'), -1)" aria-label="Previous row">−</button>
+                <button class="mini-step plus" onclick="stepRow(decodeURIComponent('${enc}'), 1)" aria-label="Next row">+</button>
               </div>
               <button class="btn-secondary" onclick="openProjectModal(${p.rowIndex})">Edit</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
 
-      // Quick Notes
       document.getElementById('notes-list').innerHTML = roughNotes.map((n, idx) => `
         <div class="note-item">
-          <span>${typeof n === 'object' ? n.text : n}</span>
-          <button onclick="deleteQuickNote(${idx})" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">✕</button>
-        </div>
-      `).join('');
+          <span>${esc(typeof n === 'object' ? n.text : n)}</span>
+          <button onclick="deleteQuickNote(${idx})" aria-label="Delete note" style="background:none; border:none; color:#a64a3f; cursor:pointer; font-size:1.1rem; min-width:28px; min-height:28px;">×</button>
+        </div>`).join('');
     }
 
-    // --- Yarn Stash Rendering (Alphabetical + Stacking + Used State + Notes) ---
-    function setYarnFilter(f, btn) {
-      yarnFilter = f;
-      document.querySelectorAll('#yarn-filter-chips .filter-chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
+    function changeStatus(rowIndex, status) {
+      const p = planner.find(x => x.rowIndex === rowIndex);
+      if (!p) return;
+      if (!rowSafe(p)) return render();
+      p.status = status;
+      save('planner_data', planner);
       render();
+      postAction({ action: 'UPDATE_PLANNER_ROW', rowIndex, item: plannerItem(p), match: { name: p.name } });
+    }
+
+    // ---------- Yarn stash ----------
+    const yarnMatch = y => ({ name: y.name || '', colour: y.colour || '', shade: String(y.shade || ''), project: y.project || '' });
+    const yarnKey = y => [norm(y.name), norm(y.weight), norm(y.colour), norm(y.shade), Boolean(y.isScrap)].join('|');
+    const isUsed = y => { const k = yarnKey(y); return k in usedOverrides ? usedOverrides[k] : Boolean(y.isUsed); };
+
+    const YARN_FILTERS = [['all', 'All'], ['available', 'Unassigned'], ['assigned', 'Assigned'], ['scrap', 'Scraps'], ['used', 'Used up'], ['DK', 'DK'], ['Aran', 'Aran'], ['Chunky', 'Chunky']];
+
+    const COLOUR_HEX = {
+      cream: '#f3ead6', ecru: '#efe6d2', oatmeal: '#e3d6bf', champagne: '#efe4cf', sage: '#9db39e', mustard: '#d0a23a', rust: '#b5583a',
+      lilac: '#b9a4cc', mint: '#a8d8c0', blush: '#f2c4c0', denim: '#5b7aa0', camel: '#c19a6b', mauve: '#b08a9e', charcoal: '#4a4a4a',
+      stone: '#cfc6b8', sand: '#dcc8a4', biscuit: '#d9b98c', duckegg: '#a7cfc9', petrol: '#2f6371', khaki: '#a59a6a', terracotta: '#c56a4a',
+      peach: '#f6c2a0', bottle: '#2f5d44', forest: '#2f5d44', burgundy: '#7a2a3a', wine: '#7a2a3a', grey: '#9a9a9a', gray: '#9a9a9a'
+    };
+    function swatchStyle(colour) {
+      const n = norm(colour).replace(/[^a-z]/g, '');
+      if (COLOUR_HEX[n]) return `background:${COLOUR_HEX[n]}`;
+      const words = norm(colour).split(/[\s/,&-]+/);
+      for (const w of words) {
+        if (COLOUR_HEX[w]) return `background:${COLOUR_HEX[w]}`;
+        if (w && window.CSS && CSS.supports && CSS.supports('color', w)) return `background:${w}`;
+      }
+      return 'background:conic-gradient(#e9a99f,#efd28c,#a9cfa9,#a6c2e2,#c8b0de,#e9a99f)';
     }
 
     function getStackedStash(list) {
       const map = new Map();
       list.forEach(item => {
-        const key = [
-          (item.name || '').trim().toLowerCase(),
-          (item.weight || '').trim().toLowerCase(),
-          (item.colour || '').trim().toLowerCase(),
-          (item.shade || '').trim().toLowerCase(),
-          Boolean(item.isScrap),
-          Boolean(item.isUsed)
-        ].join('|');
-
-        if (!map.has(key)) {
-          map.set(key, { ...item, count: 1, rowIndices: [item.rowIndex] });
-        } else {
-          const ex = map.get(key);
-          ex.count++;
-          ex.rowIndices.push(item.rowIndex);
-        }
+        const key = yarnKey(item) + '|' + isUsed(item) + '|' + norm(item.project);
+        if (!map.has(key)) map.set(key, { ...item, used: isUsed(item), count: 1, rowIndices: [item.rowIndex], anyPending: !!item.pending });
+        else { const ex = map.get(key); ex.count++; ex.rowIndices.push(item.rowIndex); ex.anyPending = ex.anyPending || !!item.pending; }
       });
-
-      return Array.from(map.values()).sort((a, b) => {
-        const na = (a.name || '').toLowerCase();
-        const nb = (b.name || '').toLowerCase();
-        if (na !== nb) return na.localeCompare(nb);
-        return (a.colour || '').toLowerCase().localeCompare((b.colour || '').toLowerCase());
-      });
+      return Array.from(map.values()).sort((a, b) =>
+        (a.used - b.used) || norm(a.name).localeCompare(norm(b.name)) || norm(a.colour).localeCompare(norm(b.colour)));
     }
 
+    let stackedView = [];
     function renderStash() {
-      const q = document.getElementById('yarn-search').value.toLowerCase();
+      document.getElementById('yarn-filter-chips').innerHTML = YARN_FILTERS.map(([v, l]) =>
+        `<button class="filter-chip ${yarnFilter === v ? 'active' : ''}" onclick="yarnFilter='${v}'; render();">${l}</button>`).join('');
 
+      const q = norm(document.getElementById('yarn-search').value);
       const filtered = stash.filter(y => {
-        if (q && !(y.name + ' ' + y.colour + ' ' + y.weight + ' ' + (y.notes || '')).toLowerCase().includes(q)) return false;
-        if (yarnFilter === 'used') return Boolean(y.isUsed);
-        if (y.isUsed) return false; // Hide used skeins from active stash tabs
-        if (yarnFilter === 'available') return !y.project;
-        if (yarnFilter === 'assigned') return Boolean(y.project);
+        if (q && !norm([y.name, y.colour, y.shade, y.weight, y.notes, y.project].join(' ')).includes(q)) return false;
+        const used = isUsed(y);
+        if (yarnFilter === 'used') return used;
+        if (yarnFilter === 'available') return !used && !y.project;
+        if (yarnFilter === 'assigned') return !used && Boolean(y.project);
         if (yarnFilter === 'scrap') return Boolean(y.isScrap);
-        if (yarnFilter === 'DK' || yarnFilter === 'Chunky') return y.weight === yarnFilter;
-        return true;
+        if (yarnFilter !== 'all') return y.weight === yarnFilter;
+        return true; // "All" keeps used yarn, greyed at the end
       });
 
-      const stacked = getStackedStash(filtered);
-
-      document.getElementById('yarn-grid').innerHTML = stacked.map(y => `
-        <div class="card ${y.isUsed ? 'used-up' : ''}">
+      stackedView = getStackedStash(filtered);
+      document.getElementById('yarn-empty').style.display = stackedView.length ? 'none' : 'block';
+      document.getElementById('yarn-grid').innerHTML = stackedView.map((y, i) => `
+        <div class="card ${y.used ? 'used-up' : ''}${y.anyPending ? ' pending' : ''}">
           <div>
-            <div class="card-top">
-              <div>
-                <div class="card-title">${y.name} ${y.count > 1 ? `<span style="color:var(--primary); font-size:0.85rem;">×${y.count}</span>` : ''}</div>
-                <div class="card-sub">${y.colour}${y.shade ? ` • Shade ${y.shade}` : ''}</div>
+            <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:8px;">
+              <div class="swatch" style="${swatchStyle(y.colour)}" aria-hidden="true"></div>
+              <div style="flex:1; min-width:0;">
+                <div class="card-title">${esc(y.name)}${y.count > 1 ? `<span class="qty-badge">×${y.count}</span>` : ''}</div>
+                <div class="card-sub">${esc(y.colour)}${y.shade ? ` · Shade ${esc(y.shade)}` : ''}</div>
               </div>
-              <span class="tag-pill">${y.weight}</span>
+              ${y.used ? '<span class="status-pill" style="background:#e4e1dd; color:#4a443f; white-space:nowrap;">Used up</span>' : ''}
             </div>
-
             <div style="margin:6px 0;">
-              ${y.hook ? `<span class="tag-pill">Hook ${y.hook}mm</span>` : ''}
-              ${y.isScrap ? `<span class="tag-pill" style="background:#feebe8; color:#b84335;">Scrap</span>` : ''}
-              ${y.isUsed ? `<span class="tag-pill">Used up</span>` : ''}
-              ${y.project ? `<span class="yarn-chip">🧵 ${y.project}</span>` : ''}
+              ${y.weight ? `<span class="tag-pill">${esc(y.weight)}</span>` : ''}
+              ${y.hook ? `<span class="tag-pill">Hook ${esc(y.hook)}mm</span>` : ''}
+              ${y.grams ? `<span class="tag-pill">${esc(y.grams)}g</span>` : ''}
+              ${y.meters ? `<span class="tag-pill">${esc(y.meters)}m</span>` : ''}
+              ${y.isScrap ? `<span class="tag-pill" style="background:#feebe8; color:#a63a2e;">Scrap</span>` : `<span class="tag-pill">Full skein</span>`}
+              ${y.hasTag ? `<span class="tag-pill">Tag intact</span>` : ''}
+              ${y.project ? `<span class="yarn-chip">${esc(y.project)}</span>` : ''}
             </div>
-
-            ${y.notes ? `<div class="note-box">${y.notes}</div>` : ''}
+            ${y.notes ? `<div class="note-box">${esc(y.notes)}</div>` : ''}
           </div>
-
           <div class="card-footer">
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button class="btn-secondary" onclick="openAssignModal(${y.rowIndex})">Assign</button>
+              <button class="btn-secondary" onclick="openAssignModal(${i})">Assign</button>
               <button class="btn-secondary" onclick="openYarnModal(${y.rowIndex})">Edit</button>
-              <button class="btn-secondary" onclick="toggleYarnUsed(${y.rowIndex})">${y.isUsed ? 'Restore' : 'Mark used'}</button>
+              <button class="btn-secondary" style="${y.used ? 'background:var(--text); color:#fff; border-color:var(--text);' : ''}" onclick="toggleYarnUsed(${i})">${y.used ? 'Restock' : 'Mark used'}</button>
+              <button class="btn-secondary" title="Find patterns on Ravelry for this yarn" onclick="searchRavelryByWeightAndYardage('${esc(y.weight)}', '${esc(y.meters || '')}', ${y.count})">Ravelry</button>
             </div>
             <div class="mini-counter">
-              <button class="mini-step" onclick="adjustYarnCount(${y.rowIndex}, -1)">−</button>
-              <button class="mini-step plus" onclick="adjustYarnCount(${y.rowIndex}, 1)">+</button>
+              <button class="round-step" onclick="adjustYarnCount(${i}, -1)" aria-label="One fewer skein">−</button>
+              <button class="round-step" onclick="adjustYarnCount(${i}, 1)" aria-label="One more skein">+</button>
             </div>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
-    function toggleYarnUsed(rowIndex) {
-      const item = stash.find(s => s.rowIndex === rowIndex);
-      if (!item) return;
-      item.isUsed = !item.isUsed;
-      localStorage.setItem('stash_data', JSON.stringify(stash));
+    function searchRavelryByWeightAndYardage(weight, meters, count) {
+      const weightMap = { 'fine': 'fingering', 'dk': 'dk', 'aran': 'aran', 'chunky': 'bulky', 'super chunky': 'super-bulky' };
+      const w = norm(weight || 'dk');
+      let url = `https://www.ravelry.com/patterns/search#craft=crochet&weight=${encodeURIComponent(weightMap[w] || w)}`;
+      const m = parseInt(meters) * (count || 1);
+      if (m > 0) url += `&meterage=${Math.floor(m * 0.5)}%7C${Math.ceil(m * 1.1)}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    function toggleYarnUsed(i) {
+      const g = stackedView[i];
+      if (!g || !rowSafe({ pending: g.anyPending })) return;
+      const newVal = !g.used;
+      usedOverrides[yarnKey(g)] = newVal;
+      save('used_overrides', usedOverrides);
+      g.rowIndices.forEach(r => { const it = stash.find(s => s.rowIndex === r); if (it) it.isUsed = newVal; });
+      save('stash_data', stash);
       render();
-      postAction({ action: 'TOGGLE_YARN_USED', rowIndex, isUsed: item.isUsed });
+      g.rowIndices.forEach(r => { const it = stash.find(s => s.rowIndex === r); postAction({ action: 'TOGGLE_YARN_USED', rowIndex: r, isUsed: newVal, match: it ? yarnMatch(it) : undefined }); });
     }
 
-    function adjustYarnCount(rowIndex, delta) {
-      const target = stash.find(s => s.rowIndex === rowIndex);
+    function adjustYarnCount(i, delta) {
+      const g = stackedView[i];
+      if (!g || !rowSafe({ pending: g.anyPending })) return;
+      const target = stash.find(s => s.rowIndex === g.rowIndices[g.rowIndices.length - 1]);
       if (!target) return;
-
       if (delta > 0) {
-        const clone = { ...target, rowIndex: stash.length + 2 };
-        stash.push(clone);
-        localStorage.setItem('stash_data', JSON.stringify(stash));
+        const { rowIndex, pending, count, rowIndices, used, anyPending, ...copy } = target;
+        stash.push({ ...copy, rowIndex: -Date.now(), pending: true });
+        save('stash_data', stash);
         render();
-        postAction({ action: 'ADD_YARN', yarn: clone });
+        postAction({ action: 'ADD_YARN', yarn: copy });
       } else {
         if (!confirm(`Remove 1 skein of ${target.name} (${target.colour})?`)) return;
-        stash = stash.filter(s => s.rowIndex !== rowIndex);
-        localStorage.setItem('stash_data', JSON.stringify(stash));
+        stash = stash.filter(s => s.rowIndex !== target.rowIndex);
+        save('stash_data', stash);
         render();
-        postAction({ action: 'DELETE_YARN', rowIndex });
+        postAction({ action: 'DELETE_YARN', rowIndex: target.rowIndex, match: yarnMatch(target) });
       }
     }
 
-    // --- Patterns Rendering ---
-    function setPatternFilter(f, btn) {
-      patFilter = f;
-      document.querySelectorAll('#pat-filter-chips .filter-chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
+    // ---------- Patterns ----------
+    const PAT_STATUS_CLASS = { Wanted: 'st-needyarn', Purchased: 'st-complete', Free: 'st-free' };
+    const PAT_HUES = ['#d9a441', '#7f9e8a', '#c96459', '#8a6aa6', '#5d7fa8', '#b5583a', '#4f8f8a', '#c08497'];
+    function patternTexture(p) {
+      let h = 0; for (const ch of p.name || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const hue = PAT_HUES[h % PAT_HUES.length];
+      if (p.craft === 'Knit') return `background-color:${hue};background-image:repeating-linear-gradient(60deg,rgba(255,255,255,.18) 0 6px,transparent 6px 14px),repeating-linear-gradient(-60deg,rgba(255,255,255,.18) 0 6px,transparent 6px 14px)`;
+      if (p.craft === 'Tunisian') return `background-color:${hue};background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 5px,transparent 5px 12px),repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 12px)`;
+      return `background-color:${hue};background-image:radial-gradient(circle,rgba(255,255,255,.28) 4px,transparent 5px);background-size:16px 16px`;
+    }
+
+    const PATTERN_SYNC_FIELDS = ['id', 'name', 'status', 'craft', 'price', 'source', 'weight', 'tool', 'yarn', 'amount', 'link', 'imageLink'];
+    const patternPayload = p => Object.fromEntries(PATTERN_SYNC_FIELDS.map(f => [f, p[f] ?? '']));
+    function syncPattern(p) { if (serverV2) postAction({ action: 'UPDATE_PATTERN', pattern: patternPayload(p) }); }
+
+    function mergePatternsFromSheet(fromSheet) {
+      const local = new Map(patterns.map(p => [p.id, p]));
+      const merged = fromSheet.map(sp => {
+        const lp = local.get(sp.id) || {};
+        return { ...sp, price: sp.price === '' ? '' : String(sp.price), hasImage: !!lp.hasImage, photoPending: !!(lp.photoPending && !sp.photoId) };
+      });
+      const sheetIds = new Set(fromSheet.map(p => p.id));
+      // keep local patterns the sheet hasn't received yet
+      patterns.filter(p => !sheetIds.has(p.id) && (p.pending || !load('patterns_migrated', false))).forEach(p => merged.push(p));
+      patterns = merged;
+      save('patterns_data', patterns);
+    }
+
+    // Shrink a photo before sending it (keeps uploads quick and the Drive folder small)
+    function compressImage(file, maxSide = 1400, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("timeout")), 8000); // fall back to the original file if shrinking stalls
+        const done = fn => (...args) => { clearTimeout(timer); fn(...args); };
+        resolve = done(resolve); reject = done(reject);
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(img.src);
+          c.toBlob(b => b ? resolve(b) : reject(new Error('compress failed')), 'image/jpeg', quality);
+        };
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+    }
+    async function uploadPatternPhoto(p, blob) {
+      if (!serverV2) return;
+      try {
+        const dataUrl = await blobToDataUrl(blob);
+        p.photoPending = true; save('patterns_data', patterns);
+        await postAction({ action: 'UPLOAD_PATTERN_PHOTO', id: p.id, name: p.name, mime: 'image/jpeg', data: dataUrl.split(',')[1] });
+      } catch (e) { toast('Could not upload the photo – it is still saved on this device.'); }
+    }
+
+    // First time the new sheet script is seen: copy patterns, counters and the featured project up to the sheet
+    async function migrateLocalDataOnce() {
+      if (load('patterns_migrated', false)) return;
+      save('patterns_migrated', true);
+      const toSend = patterns.filter(p => !p.imageUrl && !p.photoId);
+      for (const p of toSend) {
+        p.pending = true;
+        postAction({ action: 'ADD_PATTERN', pattern: patternPayload(p) });
+        if (p.hasImage) { const blob = await dbGet('pat_img_' + p.id).catch(() => null); if (blob) uploadPatternPhoto(p, blob); }
+      }
+      planner.forEach(p => {
+        const done = rowCounters[p.name] || 0, total = rowGoals[p.name] || 0;
+        if ((done && !p.rowsDone) || (total && !p.totalRows)) postAction({ action: 'SET_PROJECT_PROGRESS', name: p.name, rowsDone: done, totalRows: total || '' });
+      });
+      if (featuredProjectName) postAction({ action: 'SET_SETTING', key: 'featuredProject', value: featuredProjectName });
+      if (toSend.length) toast(`Copying ${toSend.length} pattern${toSend.length > 1 ? 's' : ''} to your sheet…`);
+    }
+
+    // Old "Other ideas" rows from the sheet can be copied into Patterns (the original rows are left alone)
+    function importIdeas() {
+      const known = new Set(patterns.map(p => norm(p.name)));
+      const fresh = sheetIdeas.filter(i => !known.has(norm(i.name)));
+      if (!fresh.length) return toast('Nothing new to import');
+      fresh.forEach((i, n) => {
+        const paid = parseFloat(i.paid) || 0;
+        const p = {
+          id: 'pat_' + Date.now() + '_' + n, name: String(i.name), craft: 'Crochet',
+          status: paid > 0 ? 'Purchased' : 'Wanted', price: paid > 0 ? String(paid) : '',
+          source: String(i.where || ''), weight: '', tool: i.hook && i.hook !== '-' ? String(i.hook) : '',
+          yarn: i.yarn && i.yarn !== '-' ? String(i.yarn) : '', amount: '', link: String(i.patternLink || ''), imageLink: '', pending: true
+        };
+        patterns.push(p);
+        syncPattern(p);
+      });
+      save('patterns_data', patterns);
+      save('ideas_imported', true);
+      toast(`Imported ${fresh.length} idea${fresh.length > 1 ? 's' : ''} into Patterns`);
       render();
     }
 
+    function updateFindLinks() {
+      const q = document.getElementById('pat-search').value.trim();
+      const term = q || 'crochet pattern';
+      const tag = (q || 'crochetpattern').toLowerCase().replace(/[^a-z0-9]/g, '') || 'crochetpattern';
+      document.getElementById('find-ravelry').href = `https://www.ravelry.com/patterns/search#query=${encodeURIComponent(q)}&craft=crochet`;
+      document.getElementById('find-instagram').href = `https://www.instagram.com/explore/tags/${tag}/`;
+      document.getElementById('find-etsy').href = `https://www.etsy.com/search?q=${encodeURIComponent(q ? q + ' pattern' : term)}`;
+    }
+
+    let patternRenderToken = 0;
     async function renderPatterns() {
-      const q = document.getElementById('pat-search').value.toLowerCase();
-      const filtered = patterns.filter(p => {
-        if (q && !(p.name + ' ' + p.yarn + ' ' + p.craft).toLowerCase().includes(q)) return false;
-        if (patFilter === 'all') return true;
-        return p.status === patFilter || p.craft === patFilter;
-      });
+      updateFindLinks();
+      document.getElementById('patterns-storage-note').textContent = serverV2
+        ? 'Patterns are saved to the "Patterns" tab of your Google Sheet; photos go to a "Yarn Tracker pattern photos" folder in your Google Drive.'
+        : 'Patterns are saved on this device only until the updated sheet script is deployed.';
+      document.getElementById('pat-status-chips').innerHTML = [['all', 'All patterns'], ['Wanted', 'Wanted'], ['Purchased', 'Purchased'], ['Free', 'Free']]
+        .map(([v, l]) => `<button class="filter-chip ${patStatusFilter === v ? 'active' : ''}" onclick="patStatusFilter='${v}'; render();">${l}</button>`).join('');
+      document.getElementById('pat-craft-chips').innerHTML = [['all', 'Any craft'], ['Crochet', 'Crochet'], ['Knit', 'Knit'], ['Tunisian', 'Tunisian']]
+        .map(([v, l]) => `<button class="filter-chip ${patCraftFilter === v ? 'active' : ''}" onclick="patCraftFilter='${v}'; render();">${l}</button>`).join('');
 
+      const q = norm(document.getElementById('pat-search').value);
+      const filtered = patterns.filter(p =>
+        (!q || norm([p.name, p.yarn, p.craft, p.source, p.weight].join(' ')).includes(q)) &&
+        (patStatusFilter === 'all' || p.status === patStatusFilter) &&
+        (patCraftFilter === 'all' || p.craft === patCraftFilter));
+
+      document.getElementById('patterns-empty').style.display = filtered.length ? 'none' : 'block';
+      const known = new Set(patterns.map(p => norm(p.name)));
+      const newIdeas = sheetIdeas.filter(i => !known.has(norm(i.name))).length;
+      document.getElementById('ideas-import').innerHTML = newIdeas && serverV2 && !load('ideas_imported', false)
+        ? `<div class="find-bar" style="justify-content:space-between;"><span style="color:var(--text);">You have ${newIdeas} idea${newIdeas > 1 ? 's' : ''} in your sheet's "Other ideas" section.</span>
+             <span style="display:flex; gap:8px;"><button class="btn-dark" onclick="importIdeas()">Copy into Patterns</button><button class="btn-text" onclick="save('ideas_imported', true); render();">No thanks</button></span></div>` : '';
       const grid = document.getElementById('patterns-grid');
-      grid.innerHTML = filtered.map((p, idx) => `
-        <div class="card">
-          <div>
-            <div id="pat-img-${p.id}" class="pattern-cover">No image</div>
-            <div class="card-top">
-              <div class="card-title">${p.name}</div>
-              <span class="status-pill ${p.status === 'Purchased' ? 'st-complete' : 'st-needyarn'}">${p.status}</span>
+      grid.innerHTML = filtered.map(p => {
+        const link = safeUrl(p.link);
+        const price = parseFloat(p.price);
+        const status = p.status || 'Wanted';
+        return `
+        <div class="card pattern-card">
+          <div class="pattern-cover" id="pat-cover-${esc(p.id)}" style="${patternTexture(p)}">
+            <span class="status-pill ${PAT_STATUS_CLASS[status] || 'st-notstarted'}">${esc(status)}</span>
+            <label class="photo-btn">${p.hasImage || p.imageUrl || p.imageLink ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" onchange="setPatternPhoto('${esc(p.id)}', event)" /></label>
+          </div>
+          <div class="pattern-body">
+            <div>
+              <div style="display:flex; justify-content:space-between; gap:8px; align-items:baseline;">
+                <div class="card-title">${esc(p.name)}</div>
+                <span style="font-weight:800; font-size:0.95rem; white-space:nowrap;">${price > 0 ? '£' + price.toFixed(2) : (status === 'Free' ? 'Free' : '')}</span>
+              </div>
+              ${p.source ? `<div class="card-sub">From ${esc(p.source)}</div>` : ''}
             </div>
-            <div style="margin:6px 0;">
-              <span class="tag-pill">${p.craft}</span>
-              ${p.yarn ? `<span class="tag-pill">${p.yarn}</span>` : ''}
-              ${p.amount ? `<span class="tag-pill">${p.amount}</span>` : ''}
+            <dl class="pattern-facts">
+              <div><dt>Craft</dt><dd>${esc(p.craft || '—')}</dd></div>
+              <div><dt>Yarn weight</dt><dd>${esc(p.weight || '—')}</dd></div>
+              <div><dt>Amount needed</dt><dd>${esc(p.amount || '—')}</dd></div>
+              <div><dt>${p.craft === 'Knit' ? 'Needles' : 'Hook'}</dt><dd>${esc(p.tool || '—')}</dd></div>
+            </dl>
+            ${p.yarn ? `<div class="note-box" style="margin:0; font-size:0.8rem;">Yarn: ${esc(p.yarn)}</div>` : ''}
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:auto;">
+              <button class="btn-dark" style="flex:1;" onclick="startProjectFromPattern('${esc(p.id)}')">Start project</button>
+              ${status !== 'Free' ? `<button class="btn-secondary" onclick="togglePatternBought('${esc(p.id)}')">${status === 'Wanted' ? 'Mark bought' : 'Move to wanted'}</button>` : ''}
+              ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" class="btn-secondary" aria-label="Open pattern link"><svg class="ico" style="width:15px;height:15px"><use href="#i-link"/></svg></a>` : ''}
+              <button class="btn-secondary" onclick="openPatternModal('${esc(p.id)}')">Edit</button>
             </div>
           </div>
-          <div class="card-footer">
-            ${p.link ? `<a href="${p.link}" target="_blank" class="btn-secondary">🔗 Open Link</a>` : '<span></span>'}
-            <button onclick="deletePattern('${p.id}')" style="background:none; border:none; color:#b84335; font-size:0.8rem; cursor:pointer;">Delete</button>
-          </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
 
+      const token = ++patternRenderToken;
       for (const p of filtered) {
-        if (p.hasImage) {
-          const blob = await dbGet('pat_img_' + p.id);
-          const el = document.getElementById('pat-img-' + p.id);
-          if (blob && el) {
-            const url = URL.createObjectURL(blob);
-            el.outerHTML = `<img src="${url}" class="pattern-cover" />`;
-          }
-        }
+        if (!p.hasImage && !p.imageUrl && !p.imageLink) continue;
+        const url = (p.hasImage && await mediaUrl('pat_img_' + p.id)) || p.imageUrl || safeUrl(p.imageLink);
+        if (token !== patternRenderToken) return; // a newer render took over
+        const el = document.getElementById('pat-cover-' + p.id);
+        if (el && url) el.style.cssText = `background-image:url('${url}'); background-size:cover; background-position:center;`;
       }
     }
 
-    function openPatternModal() { openModal('pattern-modal'); }
+    function openPatternModal(id) {
+      const p = id ? patterns.find(x => x.id === id) : null;
+      document.getElementById('pat-modal-title').textContent = p ? 'Edit pattern' : 'Add pattern';
+      document.getElementById('pat-id').value = p ? p.id : '';
+      document.getElementById('pat-name').value = p ? p.name : '';
+      document.getElementById('pat-status').value = p ? (p.status || 'Wanted') : 'Wanted';
+      document.getElementById('pat-craft').value = p ? (p.craft || 'Crochet') : 'Crochet';
+      document.getElementById('pat-price').value = p && p.price ? p.price : '';
+      document.getElementById('pat-source').value = p ? (p.source || '') : '';
+      document.getElementById('pat-weight').value = p ? (p.weight || '') : '';
+      document.getElementById('pat-tool').value = p ? (p.tool || '') : '';
+      document.getElementById('pat-yarn').value = p ? (p.yarn || '') : '';
+      document.getElementById('pat-amount').value = p ? (p.amount || '') : '';
+      document.getElementById('pat-link').value = p ? (p.link || '') : '';
+      document.getElementById('pat-image-link').value = p ? (p.imageLink || '') : '';
+      document.getElementById('pat-image').value = '';
+      document.getElementById('pat-delete-btn').style.display = p ? 'block' : 'none';
+      openModal('pattern-modal');
+    }
 
     async function savePatternModal() {
       const name = document.getElementById('pat-name').value.trim();
-      if (!name) return alert('Enter a pattern title');
-      const id = 'pat_' + Date.now();
+      if (!name) return toast('Enter a pattern title');
+      const existingId = document.getElementById('pat-id').value;
+      const id = existingId || 'pat_' + Date.now();
+      const existing = patterns.find(p => p.id === id);
       const fileInp = document.getElementById('pat-image');
-      let hasImage = false;
-
+      let hasImage = existing ? !!existing.hasImage : false;
+      let newPhoto = null;
       if (fileInp.files && fileInp.files[0]) {
-        await dbPut('pat_img_' + id, fileInp.files[0]);
-        hasImage = true;
+        try {
+          newPhoto = await compressImage(fileInp.files[0]).catch(() => fileInp.files[0]);
+          await dbPut('pat_img_' + id, newPhoto); dropUrl('pat_img_' + id); hasImage = true;
+        } catch (e) { toast('Could not save the photo on this device.'); }
+      }
+      const imageLink = document.getElementById('pat-image-link').value.trim();
+      if (imageLink && !newPhoto && existing && imageLink !== existing.imageLink) {
+        // a pasted link replaces any uploaded photo
+        hasImage = false; dbDel('pat_img_' + id).catch(() => {}); dropUrl('pat_img_' + id);
+        if (serverV2 && existing.photoId) postAction({ action: 'REMOVE_PATTERN_PHOTO', id });
       }
 
-      patterns.unshift({
-        id,
-        name,
+      const data = {
+        id, name, hasImage,
         status: document.getElementById('pat-status').value,
         craft: document.getElementById('pat-craft').value,
+        price: document.getElementById('pat-price').value.trim(),
+        source: document.getElementById('pat-source').value.trim(),
+        weight: document.getElementById('pat-weight').value,
+        tool: document.getElementById('pat-tool').value.trim(),
         yarn: document.getElementById('pat-yarn').value.trim(),
         amount: document.getElementById('pat-amount').value.trim(),
         link: document.getElementById('pat-link').value.trim(),
-        hasImage
-      });
-
-      localStorage.setItem('patterns_data', JSON.stringify(patterns));
+        imageLink
+      };
+      let p;
+      if (existing) { p = Object.assign(existing, data); if (imageLink && !newPhoto) { p.imageUrl = imageLink; p.photoId = ''; } }
+      else { p = { ...data, pending: true }; patterns.unshift(p); }
+      save('patterns_data', patterns);
       closeModal('pattern-modal');
       render();
+      syncPattern(p);
+      if (newPhoto) uploadPatternPhoto(p, newPhoto);
     }
 
-    function deletePattern(id) {
-      if (!confirm('Remove this pattern?')) return;
-      patterns = patterns.filter(p => p.id !== id);
-      localStorage.setItem('patterns_data', JSON.stringify(patterns));
+    async function setPatternPhoto(id, e) {
+      const f = e.target.files && e.target.files[0];
+      const p = patterns.find(x => x.id === id);
+      if (!f || !p) return;
+      try {
+        const blob = await compressImage(f).catch(() => f);
+        await dbPut('pat_img_' + id, blob);
+        dropUrl('pat_img_' + id);
+        p.hasImage = true;
+        save('patterns_data', patterns);
+        render();
+        uploadPatternPhoto(p, blob);
+      } catch (err) { toast('Could not save the photo on this device.'); }
+    }
+
+    function togglePatternBought(id) {
+      const p = patterns.find(x => x.id === id);
+      if (!p) return;
+      p.status = p.status === 'Wanted' ? 'Purchased' : 'Wanted';
+      save('patterns_data', patterns);
       render();
+      syncPattern(p);
     }
 
-    // --- Grid Design Follower ---
+    function deletePattern() {
+      const id = document.getElementById('pat-id').value;
+      if (!id || !confirm('Remove this pattern?')) return;
+      patterns = patterns.filter(p => p.id !== id);
+      save('patterns_data', patterns);
+      dbDel('pat_img_' + id).catch(() => {});
+      dropUrl('pat_img_' + id);
+      closeModal('pattern-modal');
+      render();
+      if (serverV2) postAction({ action: 'DELETE_PATTERN', id });
+    }
+
+    function startProjectFromPattern(id) {
+      const p = patterns.find(x => x.id === id);
+      if (!p) return;
+      switchTab('projects');
+      openProjectModal();
+      document.getElementById('pm-name').value = p.name;
+      document.getElementById('pm-status').innerHTML = statusOptions('Not started');
+      document.getElementById('pm-hook').value = (p.tool || '').replace(/\s*(hook|needles?|tunisian hook)\s*/ig, ' ').trim();
+      document.getElementById('pm-pattern').value = p.link || p.source || '';
+      document.getElementById('pm-yarn').value = [p.yarn, p.amount].filter(Boolean).join(' – ');
+    }
+
+    // ---------- Grid follower ----------
     function handleGridUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
       dbPut('active_grid_img', file).then(() => {
+        dropUrl('active_grid_img');
         gridState.hasImg = true;
         gridState.currentRow = 1;
         saveGridSettings();
-      });
+      }).catch(() => toast('Could not save the chart on this device.'));
     }
-
     function saveGridSettings() {
-      gridState.rows = Math.max(1, parseInt(document.getElementById('grid-rows').value) || 20);
-      gridState.cols = Math.max(1, parseInt(document.getElementById('grid-cols').value) || 20);
+      gridState.rows = Math.min(400, Math.max(1, parseInt(document.getElementById('grid-rows').value) || 20));
+      gridState.cols = Math.min(400, Math.max(1, parseInt(document.getElementById('grid-cols').value) || 20));
       gridState.dir = document.getElementById('grid-dir').value;
       gridState.currentRow = Math.min(gridState.rows, Math.max(1, gridState.currentRow));
-      localStorage.setItem('grid_follower_state', JSON.stringify(gridState));
+      save('grid_follower_state', gridState);
       renderGrid();
     }
-
     function stepGridRow(delta) {
       gridState.currentRow = Math.min(gridState.rows, Math.max(1, gridState.currentRow + delta));
-      localStorage.setItem('grid_follower_state', JSON.stringify(gridState));
+      save('grid_follower_state', gridState);
+      renderGrid();
+    }
+    function resetGridRow() {
+      if (gridState.currentRow !== 1 && !confirm('Go back to row 1?')) return;
+      gridState.currentRow = 1;
+      save('grid_follower_state', gridState);
       renderGrid();
     }
 
     async function renderGrid() {
-      document.getElementById('grid-rows').value = gridState.rows;
-      document.getElementById('grid-cols').value = gridState.cols;
-      document.getElementById('grid-dir').value = gridState.dir;
-      document.getElementById('grid-row-label').innerText = `Row ${gridState.currentRow} / ${gridState.rows}`;
+      const g = gridState;
+      document.getElementById('grid-rows').value = g.rows;
+      document.getElementById('grid-cols').value = g.cols;
+      document.getElementById('grid-dir').value = g.dir;
+      document.getElementById('grid-row-num').textContent = g.currentRow;
+      document.getElementById('grid-row-total').textContent = g.rows;
+      document.getElementById('grid-upload-label').textContent = g.hasImg ? 'Replace chart image' : 'Upload chart image';
+      if (!g.hasImg) return;
 
-      if (!gridState.hasImg) return;
-      const blob = await dbGet('active_grid_img');
-      if (!blob) return;
-
-      const url = URL.createObjectURL(blob);
-      const rowHeightPct = 100 / gridState.rows;
-      const activeIdxFromTop = gridState.dir === 'bottom-up'
-        ? (gridState.rows - gridState.currentRow)
-        : (gridState.currentRow - 1);
-
-      const topPct = activeIdxFromTop * rowHeightPct;
-
-      // Build subtle grid lines & active row highlight
-      document.getElementById('grid-canvas-area').innerHTML = `
+      const url = await mediaUrl('active_grid_img');
+      const area = document.getElementById('grid-canvas-area');
+      if (!url) {
+        g.hasImg = false; save('grid_follower_state', g);
+        area.innerHTML = '<div style="padding:40px 20px; color:var(--text-muted); text-align:center;">The saved chart is no longer on this device. Please upload it again.</div>';
+        return renderGrid();
+      }
+      const curFromTop = g.dir === 'bottom-up' ? g.rows - g.currentRow : g.currentRow - 1;
+      const bands = Array.from({ length: g.rows }, (_, i) => {
+        const done = g.dir === 'bottom-up' ? i > curFromTop : i < curFromTop;
+        return `<div class="band ${i === curFromTop ? 'cur' : (done ? 'done' : '')}"></div>`;
+      }).join('');
+      area.innerHTML = `
         <div class="grid-stage">
-          <img src="${url}" />
-          <div class="grid-overlay" style="
-            background-size: ${100 / gridState.cols}% ${rowHeightPct}%;
-            background-image: linear-gradient(to right, rgba(44,39,36,0.22) 1px, transparent 1px),
-                              linear-gradient(to bottom, rgba(44,39,36,0.22) 1px, transparent 1px);
-          ">
-            <div style="
-              position: absolute;
-              left: 0; right: 0;
-              top: ${topPct}%;
-              height: ${rowHeightPct}%;
-              background: rgba(201, 100, 89, 0.28);
-              border-top: 2px solid #c96459;
-              border-bottom: 2px solid #c96459;
-              box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.45);
-            "></div>
-          </div>
-        </div>
-      `;
+          <img src="${url}" alt="Your chart" />
+          <div class="grid-overlay" style="background-size:${100 / g.cols}% ${100 / g.rows}%; background-image:linear-gradient(to right, rgba(44,39,36,.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(44,39,36,.22) 1px, transparent 1px);">${bands}</div>
+        </div>`;
     }
 
-    // --- Calculators ---
+    // ---------- Calculators ----------
+    const WEIGHTS = ['Fine', 'DK', 'Aran', 'Chunky', 'Super Chunky'];
     const FIBER_RATES = {
-      'fine': { acrylic: 380, wool: 400, cotton: 340 },
-      'dk': { acrylic: 240, wool: 250, cotton: 210 },
-      'aran': { acrylic: 190, wool: 180, cotton: 160 },
-      'chunky': { acrylic: 130, wool: 120, cotton: 100 },
-      'super-chunky': { acrylic: 80, wool: 70, cotton: 50 }
+      Fine: { acrylic: 380, wool: 400, cotton: 340 }, DK: { acrylic: 240, wool: 250, cotton: 210 },
+      Aran: { acrylic: 190, wool: 180, cotton: 160 }, Chunky: { acrylic: 130, wool: 120, cotton: 100 },
+      'Super Chunky': { acrylic: 80, wool: 70, cotton: 50 }
     };
+    // Typical gauge per 10cm: [stitches, rows]
+    const GAUGE = {
+      crochet: { Fine: [24, 28], DK: [18, 20], Aran: [15, 17], Chunky: [11, 13], 'Super Chunky': [8, 9] },
+      knit: { Fine: [28, 36], DK: [22, 28], Aran: [18, 24], Chunky: [14, 19], 'Super Chunky': [9, 12] },
+      tunisian: { Fine: [24, 20], DK: [18, 16], Aran: [15, 13], Chunky: [11, 10], 'Super Chunky': [8, 7] }
+    };
+    const STITCH_NAME = { crochet: 'US sc / UK dc', knit: 'stocking stitch', tunisian: 'Tunisian simple stitch' };
+
+    function chipRow(id, items, current, onPick) {
+      document.getElementById(id).innerHTML = items.map(([v, l]) =>
+        `<button class="filter-chip ${current === v ? 'active' : ''}" onclick="${onPick}('${v}')">${l}</button>`).join('');
+    }
+    function renderCalculators() {
+      chipRow('gauge-craft-chips', [['crochet', 'Crochet'], ['knit', 'Knit'], ['tunisian', 'Tunisian']], gaugeCraft, 'pickGaugeCraft');
+      chipRow('gauge-weight-chips', WEIGHTS.map(w => [w, w]), gaugeWeight, 'pickGaugeWeight');
+      chipRow('scrap-weight-chips', WEIGHTS.map(w => [w, w]), scrapWeight, 'pickScrapWeight');
+      calcGauge(); calcScrapLength();
+    }
+    function pickGaugeCraft(v) { gaugeCraft = v; renderCalculators(); }
+    function pickGaugeWeight(v) { gaugeWeight = v; renderCalculators(); }
+    function pickScrapWeight(v) { scrapWeight = v; renderCalculators(); }
+
+    function calcGauge() {
+      const base = GAUGE[gaugeCraft][gaugeWeight];
+      const ownS = parseFloat(document.getElementById('gauge-own-sts').value);
+      const ownR = parseFloat(document.getElementById('gauge-own-rows').value);
+      document.getElementById('gauge-own-sts').placeholder = base[0];
+      document.getElementById('gauge-own-rows').placeholder = base[1];
+      const sP = ownS > 0 ? ownS : base[0], rP = ownR > 0 ? ownR : base[1];
+      const sts = Math.round((parseFloat(document.getElementById('gauge-width').value) || 0) * sP / 10);
+      const rows = Math.round((parseFloat(document.getElementById('gauge-length').value) || 0) * rP / 10);
+      document.getElementById('res-sts').textContent = sts;
+      document.getElementById('res-rows').textContent = rows;
+      document.getElementById('res-start').textContent =
+        gaugeCraft === 'knit' ? `Cast on ${sts} stitches.` :
+        gaugeCraft === 'tunisian' ? `Chain ${sts} to start.` :
+        `Foundation chain: ${sts + 1} (includes 1 turning chain for US sc / UK dc).`;
+      document.getElementById('res-basis').textContent =
+        `${ownS > 0 || ownR > 0 ? 'Using your swatch' : `Typical ${gaugeWeight} ${STITCH_NAME[gaugeCraft]}`}: ${sP} sts × ${rP} rows per 10cm. Always check against your own swatch.`;
+    }
 
     function calcScrapLength() {
-      const w = document.getElementById('calc-weight').value;
-      const f = document.getElementById('calc-fiber').value;
+      const rate = FIBER_RATES[scrapWeight][document.getElementById('calc-fiber').value] || 240;
       const g = parseFloat(document.getElementById('calc-grams').value) || 0;
-      const rate = FIBER_RATES[w][f] || 240;
-      const m = Math.round(g * (rate / 100));
-      document.getElementById('res-meters').innerText = m;
-      document.getElementById('res-yards').innerText = Math.round(m * 1.09361);
-    }
-
-    const GAUGE_PRESETS = {
-      'fine': { sts: 28, rows: 36 },
-      'dk': { sts: 22, rows: 28 },
-      'aran': { sts: 18, rows: 24 },
-      'chunky': { sts: 14, rows: 18 },
-      'super-chunky': { sts: 10, rows: 14 }
-    };
-
-    function applyGaugePreset() {
-      const p = GAUGE_PRESETS[document.getElementById('gauge-preset').value];
-      if (p) {
-        document.getElementById('gauge-sts-10').value = p.sts;
-        document.getElementById('gauge-rows-10').value = p.rows;
-        calcGauge();
+      const need = parseFloat(document.getElementById('calc-needed').value) || 0;
+      const m = Math.round(g * rate / 100);
+      document.getElementById('res-meters').textContent = m;
+      document.getElementById('res-yards').textContent = Math.round(m * 1.09361);
+      const v = document.getElementById('calc-verdict');
+      if (need > 0 && g > 0) {
+        v.style.color = m >= need ? 'var(--accent-dark)' : '#a63a2e';
+        v.textContent = m >= need ? `Enough yarn – about ${m - need}m spare` : `Short by about ${need - m}m`;
+      } else {
+        v.style.color = 'var(--text-muted)';
+        v.textContent = `About ${rate}m per 100g for this yarn`;
       }
     }
 
-    function calcGauge() {
-      const cm = parseFloat(document.getElementById('gauge-cm').value) || 0;
-      const sts10 = parseFloat(document.getElementById('gauge-sts-10').value) || 22;
-      const rows10 = parseFloat(document.getElementById('gauge-rows-10').value) || 28;
-      document.getElementById('res-sts').innerText = Math.round((cm / 10) * sts10);
-      document.getElementById('res-rows').innerText = Math.round((cm / 10) * rows10);
-    }
-
-    // --- Modals & CRUD ---
+    // ---------- Project modal ----------
     function openProjectModal(rowIndex = null) {
-      const p = rowIndex ? planner.find(x => x.rowIndex === rowIndex) : null;
-      document.getElementById('proj-modal-title').innerText = p ? 'Edit Project' : 'New Project';
+      const p = rowIndex !== null ? planner.find(x => x.rowIndex === rowIndex) : null;
+      if (p && !rowSafe(p)) return;
+      document.getElementById('proj-modal-title').textContent = p ? 'Edit project' : 'New project';
       document.getElementById('pm-row').value = p ? p.rowIndex : '';
       document.getElementById('pm-name').value = p ? p.name : '';
-      document.getElementById('pm-status').value = p ? p.status : 'In progress';
-      document.getElementById('pm-hook').value = p ? p.hook : '';
-      document.getElementById('pm-pattern').value = p ? p.pattern : '';
+      document.getElementById('pm-status').innerHTML = statusOptions(p ? p.status : 'In progress');
+      document.getElementById('pm-hook').value = p ? (p.hook || '') : '';
+      document.getElementById('pm-pattern').value = p ? (p.pattern || '') : '';
       document.getElementById('pm-total-rows').value = p ? (rowGoals[p.name] || '') : '';
-      document.getElementById('pm-yarn').value = p ? p.yarn : '';
-      document.getElementById('pm-notes').value = p ? p.notes : '';
+      document.getElementById('pm-yarn').value = p ? (p.yarn || '') : '';
+      document.getElementById('pm-notes').value = p ? (p.notes || '') : '';
       document.getElementById('pm-delete-btn').style.display = p ? 'block' : 'none';
       openModal('project-modal');
     }
 
-    function saveProjectModal() {
-      const rowIndex = document.getElementById('pm-row').value;
+    // Move everything that is keyed by project name when a project is renamed
+    async function renameProjectKeys(oldName, newName) {
+      if (!oldName || oldName === newName) return;
+      [rowCounters, rowGoals].forEach(obj => { if (oldName in obj) { obj[newName] = obj[oldName]; delete obj[oldName]; } });
+      save('row_counters_data', rowCounters);
+      if (featuredProjectName === oldName) { featuredProjectName = newName; save('featured_project', newName); }
+      if (pdfMeta[oldName]) {
+        try {
+          const blob = await dbGet('pdf_' + oldName);
+          if (blob) { await dbPut('pdf_' + newName, blob); await dbDel('pdf_' + oldName); }
+          pdfMeta[newName] = pdfMeta[oldName];
+        } catch (e) {}
+        delete pdfMeta[oldName]; dropUrl('pdf_' + oldName);
+        save('project_pdfs_meta', pdfMeta);
+      }
+      // Re-point assigned yarn at the new name
+      stash.filter(s => norm(s.project) === norm(oldName)).forEach(s => {
+        const match = yarnMatch(s);
+        s.project = newName;
+        if (!s.pending) postAction({ action: 'UPDATE_PROJECT', rowIndex: s.rowIndex, project: newName, match });
+      });
+      save('stash_data', stash);
+    }
+
+    async function saveProjectModal() {
+      const rowIndexRaw = document.getElementById('pm-row').value;
       const name = document.getElementById('pm-name').value.trim();
-      if (!name) return alert('Enter a project name');
+      if (!name) return toast('Enter a project name');
+      const editing = rowIndexRaw !== '';
+      const target = editing ? planner.find(x => x.rowIndex === Number(rowIndexRaw)) : null;
+      if (!editing && planner.some(p => norm(p.name) === norm(name))) return toast('You already have a project with that name.');
+      if (editing && target && norm(target.name) !== norm(name) && planner.some(p => p !== target && norm(p.name) === norm(name))) return toast('Another project already has that name.');
+      if (editing && !rowSafe(target)) return;
 
       const item = {
         name,
@@ -1595,62 +1658,71 @@
         notes: document.getElementById('pm-notes').value.trim()
       };
 
+      const oldName = target ? target.name : name;
+      if (editing && target) await renameProjectKeys(target.name, name);
       const totalRows = parseInt(document.getElementById('pm-total-rows').value);
-      if (totalRows > 0) rowGoals[name] = totalRows;
-      else delete rowGoals[name];
-      localStorage.setItem('row_goals_data', JSON.stringify(rowGoals));
+      if (totalRows > 0) rowGoals[name] = totalRows; else delete rowGoals[name];
+      save('row_goals_data', rowGoals);
 
-      if (rowIndex) {
-        const target = planner.find(x => x.rowIndex === Number(rowIndex));
+      if (editing) {
         if (target) Object.assign(target, item);
-        localStorage.setItem('planner_data', JSON.stringify(planner));
+        save('planner_data', planner);
         closeModal('project-modal');
         render();
-        postAction({ action: 'UPDATE_PLANNER_ROW', rowIndex: Number(rowIndex), item });
+        postAction({ action: 'UPDATE_PLANNER_ROW', rowIndex: Number(rowIndexRaw), item: { ...item, totalRows: totalRows > 0 ? totalRows : '' }, match: { name: oldName } });
       } else {
-        planner.unshift({ ...item, rowIndex: planner.length + 2 });
-        localStorage.setItem('planner_data', JSON.stringify(planner));
+        planner.unshift({ ...item, rowIndex: -Date.now(), pending: true });
+        save('planner_data', planner);
         closeModal('project-modal');
         render();
-        postAction({ action: 'ADD_PLANNER', item });
+        postAction({ action: 'ADD_PLANNER', item: { ...item, totalRows: totalRows > 0 ? totalRows : '' } });
       }
     }
 
     function deleteProjectModal() {
       const rowIndex = Number(document.getElementById('pm-row').value);
-      if (!rowIndex || !confirm('Delete this project?')) return;
+      const target = planner.find(p => p.rowIndex === rowIndex);
+      if (!target || !rowSafe(target) || !confirm(`Delete "${target.name}"?`)) return;
       planner = planner.filter(p => p.rowIndex !== rowIndex);
-      localStorage.setItem('planner_data', JSON.stringify(planner));
+      save('planner_data', planner);
       closeModal('project-modal');
       render();
-      postAction({ action: 'DELETE_ROW', rowIndex });
+      postAction({ action: 'DELETE_ROW', rowIndex, matchA: target.name });
     }
 
+    // ---------- Yarn modal ----------
     function openYarnModal(rowIndex = null) {
-      const y = rowIndex ? stash.find(x => x.rowIndex === rowIndex) : null;
-      document.getElementById('yarn-modal-title').innerText = y ? 'Edit Yarn' : 'Add Yarn';
+      const y = rowIndex !== null ? stash.find(x => x.rowIndex === rowIndex) : null;
+      if (y && !rowSafe(y)) return;
+      document.getElementById('yarn-modal-title').textContent = y ? 'Edit yarn' : 'Add yarn';
       document.getElementById('ym-row').value = y ? y.rowIndex : '';
       document.getElementById('ym-name').value = y ? y.name : '';
-      document.getElementById('ym-weight').value = y ? y.weight : 'DK';
-      document.getElementById('ym-hook').value = y ? y.hook : '';
-      document.getElementById('ym-colour').value = y ? y.colour : '';
-      document.getElementById('ym-shade').value = y ? y.shade : '';
+      const wSel = document.getElementById('ym-weight');
+      const w = y ? (y.weight || 'DK') : 'DK';
+      if (![...wSel.options].some(o => o.value === w)) wSel.add(new Option(w, w));
+      wSel.value = w;
+      document.getElementById('ym-hook').value = y ? (y.hook || '') : '';
+      document.getElementById('ym-grams').value = y ? (y.grams || '') : '';
+      document.getElementById('ym-meters').value = y ? (y.meters || '') : '';
+      document.getElementById('ym-colour').value = y ? (y.colour || '') : '';
+      document.getElementById('ym-shade').value = y ? (y.shade || '') : '';
       document.getElementById('ym-notes').value = y ? (y.notes || '') : '';
       document.getElementById('ym-scrap').checked = y ? Boolean(y.isScrap) : false;
       document.getElementById('ym-tag').checked = y ? Boolean(y.hasTag) : true;
-      document.getElementById('ym-used').checked = y ? Boolean(y.isUsed) : false;
+      document.getElementById('ym-used').checked = y ? isUsed(y) : false;
       openModal('yarn-modal');
     }
 
     function saveYarnModal() {
-      const rowIndex = document.getElementById('ym-row').value;
+      const rowIndexRaw = document.getElementById('ym-row').value;
       const name = document.getElementById('ym-name').value.trim();
-      if (!name) return alert('Enter a yarn name');
-
+      if (!name) return toast('Enter a yarn name');
       const yarn = {
         name,
         weight: document.getElementById('ym-weight').value,
         hook: document.getElementById('ym-hook').value.trim(),
+        grams: document.getElementById('ym-grams').value.trim(),
+        meters: document.getElementById('ym-meters').value.trim(),
         colour: document.getElementById('ym-colour').value.trim() || 'Assorted',
         shade: document.getElementById('ym-shade').value.trim(),
         notes: document.getElementById('ym-notes').value.trim(),
@@ -1658,89 +1730,157 @@
         hasTag: document.getElementById('ym-tag').checked,
         isUsed: document.getElementById('ym-used').checked
       };
-
-      if (rowIndex) {
-        const target = stash.find(x => x.rowIndex === Number(rowIndex));
-        if (target) Object.assign(target, yarn);
-        localStorage.setItem('stash_data', JSON.stringify(stash));
+      if (rowIndexRaw !== '') {
+        const target = stash.find(x => x.rowIndex === Number(rowIndexRaw));
+        if (!rowSafe(target)) return;
+        const before = target ? yarnMatch(target) : undefined;
+        if (target) {
+          delete usedOverrides[yarnKey(target)];
+          Object.assign(target, yarn);
+          usedOverrides[yarnKey(target)] = yarn.isUsed;
+          save('used_overrides', usedOverrides);
+        }
+        save('stash_data', stash);
         closeModal('yarn-modal');
         render();
-        postAction({ action: 'UPDATE_YARN', rowIndex: Number(rowIndex), yarn });
+        postAction({ action: 'UPDATE_YARN', rowIndex: Number(rowIndexRaw), match: before, yarn: { ...yarn, project: target ? target.project || '' : '' } });
       } else {
-        stash.push({ ...yarn, rowIndex: stash.length + 2, project: '' });
-        localStorage.setItem('stash_data', JSON.stringify(stash));
+        stash.push({ ...yarn, project: '', rowIndex: -Date.now(), pending: true });
+        if (yarn.isUsed) { usedOverrides[yarnKey(yarn)] = true; save('used_overrides', usedOverrides); }
+        save('stash_data', stash);
         closeModal('yarn-modal');
         render();
-        postAction({ action: 'ADD_YARN', yarn });
+        postAction({ action: 'ADD_YARN', yarn: { ...yarn, project: '' } });
       }
     }
 
-    function openAssignModal(rowIndex) {
-      assigningRowIndex = rowIndex;
-      const names = Array.from(new Set(planner.map(p => p.name))).sort();
-      document.getElementById('assign-list').innerHTML = names.map(n => `
-        <div class="picker-row" onclick="assignSkeinTo('${n.replace(/'/g, "\\'")}')">
-          <span>🧵 ${n}</span><span>Select →</span>
-        </div>
-      `).join('');
+    // ---------- Assign ----------
+    function openAssignModal(i) {
+      const g = stackedView[i];
+      if (!g || !rowSafe({ pending: g.anyPending })) return;
+      assigningGroup = g;
+      const names = Array.from(new Set(planner.filter(p => !isComplete(p)).map(p => p.name))).sort((a, b) => a.localeCompare(b));
+      document.getElementById('assign-list').innerHTML = names.length
+        ? names.map(n => `<div class="picker-row" role="button" tabindex="0" data-name="${encodeURIComponent(n)}" onclick="assignSkeinTo(decodeURIComponent(this.dataset.name))"><span>${esc(n)}</span><span style="color:var(--text-muted);">${norm(n) === norm(g.project) ? 'Current' : 'Select →'}</span></div>`).join('')
+        : '<p style="color:var(--text-muted); font-size:0.9rem;">No active projects yet.</p>';
       openModal('assign-modal');
     }
-
     function assignSkeinTo(projectName) {
-      const item = stash.find(s => s.rowIndex === assigningRowIndex);
-      if (item) {
-        item.project = projectName;
-        localStorage.setItem('stash_data', JSON.stringify(stash));
-      }
+      const g = assigningGroup;
       closeModal('assign-modal');
+      if (!g) return;
+      // Assign one skein from the stack (the last one), like before
+      const r = g.rowIndices[g.rowIndices.length - 1];
+      const item = stash.find(s => s.rowIndex === r);
+      const match = item ? yarnMatch(item) : undefined;
+      if (item) { item.project = projectName; save('stash_data', stash); }
       render();
-      postAction({ action: 'UPDATE_PROJECT', rowIndex: assigningRowIndex, project: projectName });
+      postAction({ action: 'UPDATE_PROJECT', rowIndex: r, project: projectName, match });
     }
 
+    // ---------- Quick notes ----------
     function saveQuickNote() {
       const inp = document.getElementById('quick-note-input');
       const txt = inp.value.trim();
       if (!txt) return;
-      roughNotes.push(txt);
-      localStorage.setItem('notes_data', JSON.stringify(roughNotes));
+      roughNotes.push({ text: txt, pending: true });
+      save('notes_data', roughNotes);
       inp.value = '';
       render();
       postAction({ action: 'ADD_NOTE', note: txt });
     }
-
     function deleteQuickNote(idx) {
       const item = roughNotes[idx];
+      const synced = typeof item === 'object' && item.rowIndex;
+      if (!synced) return toast('That note is still saving – try again in a moment.');
+      if (!rowSafe()) return;
       roughNotes.splice(idx, 1);
-      localStorage.setItem('notes_data', JSON.stringify(roughNotes));
+      save('notes_data', roughNotes);
       render();
-      if (typeof item === 'object' && item.rowIndex) {
-        postAction({ action: 'DELETE_ROW', rowIndex: item.rowIndex });
-      }
+      postAction({ action: 'DELETE_ROW', rowIndex: item.rowIndex, matchA: item.text });
     }
 
-    function updateGlanceStats() {
-      const inStock = stash.filter(s => !s.isUsed);
-      const assigned = inStock.filter(s => s.project && s.project.trim() !== "");
-      const used = stash.filter(s => s.isUsed);
-      const activeProj = planner.filter(p => (p.status || '').toLowerCase() !== 'complete');
+    // ---------- Backup & restore (device-only data) ----------
+    const blobToDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+    async function exportBackup() {
+      try {
+        const files = {};
+        for (const key of await dbKeys()) {
+          const blob = await dbGet(key);
+          if (blob) files[key] = await blobToDataUrl(blob);
+        }
+        const data = {
+          app: 'yarn-tracker', version: 1, savedAt: new Date().toISOString(),
+          patterns, rowCounters, rowGoals, featuredProjectName, pdfMeta, gridState, usedOverrides, files
+        };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+        a.download = `yarn-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        toast('Backup downloaded');
+      } catch (e) { toast('Could not create the backup.'); }
+    }
+    async function importBackup(e) {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (data.app !== 'yarn-tracker') throw new Error('not a backup');
+        if (!confirm('Replace the patterns, row counters and charts on this device with the ones in this backup?')) return;
+        patterns = data.patterns || []; rowCounters = data.rowCounters || {}; rowGoals = data.rowGoals || {};
+        featuredProjectName = data.featuredProjectName || ''; pdfMeta = data.pdfMeta || {};
+        gridState = Object.assign({ rows: 20, cols: 20, currentRow: 1, dir: 'bottom-up', hasImg: false }, data.gridState || {});
+        usedOverrides = data.usedOverrides || {};
+        for (const [key, dataUrl] of Object.entries(data.files || {})) {
+          const blob = await (await fetch(dataUrl)).blob();
+          await dbPut(key, blob); dropUrl(key);
+        }
+        save('patterns_data', patterns); save('row_counters_data', rowCounters); save('row_goals_data', rowGoals);
+        save('featured_project', featuredProjectName); save('project_pdfs_meta', pdfMeta);
+        save('grid_follower_state', gridState); save('used_overrides', usedOverrides);
+        if (serverV2) {
+          for (const p of patterns) {
+            p.pending = true; syncPattern(p);
+            if (p.hasImage) { const b = await dbGet('pat_img_' + p.id).catch(() => null); if (b) uploadPatternPhoto(p, b); }
+          }
+          save('patterns_data', patterns);
+        }
+        closeModal('backup-modal');
+        toast('Backup restored');
+        render();
+      } catch (err) { toast('That file is not a Yarn Tracker backup.'); }
+    }
 
-      document.getElementById('gl-stock').innerText = inStock.length;
-      document.getElementById('gl-assigned').innerText = assigned.length;
-      document.getElementById('gl-used').innerText = used.length;
-      document.getElementById('gl-active').innerText = activeProj.length;
+    // ---------- Shared ----------
+    function updateGlanceStats() {
+      const inStock = stash.filter(s => !isUsed(s));
+      document.getElementById('gl-stock').textContent = inStock.length;
+      document.getElementById('gl-assigned').textContent = inStock.filter(s => s.project && s.project.trim() !== '').length;
+      document.getElementById('gl-used').textContent = stash.length - inStock.length;
+      document.getElementById('gl-active').textContent = planner.filter(p => canonicalStatus(p.status) === 'In progress').length;
     }
 
     function openModal(id) { document.getElementById(id).classList.add('active'); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active')); });
+    document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); }));
 
     function render() {
-      updateGlanceStats();
-      if (activeTab === 'projects') renderProjects();
-      else if (activeTab === 'stash') renderStash();
-      else if (activeTab === 'patterns') renderPatterns();
-      else if (activeTab === 'grid') renderGrid();
+      try {
+        updateGlanceStats();
+        if (activeTab === 'projects') renderProjects();
+        else if (activeTab === 'stash') renderStash();
+        else if (activeTab === 'patterns') renderPatterns();
+        else if (activeTab === 'grid') renderGrid();
+        else if (activeTab === 'calculators') renderCalculators();
+      } catch (e) {
+        console.error(e);
+        toast('Something in your data could not be shown – try syncing again.');
+      }
     }
 
+    render();
     fetchFromSheet();
   </script>
 </body>
